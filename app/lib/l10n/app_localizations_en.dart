@@ -2734,6 +2734,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get crashWebTitle => 'DartCAD ran into an error last time';
+
+  @override
+  String get saveAsDwg => 'Save as DWG…';
+
+  @override
+  String get dwgCheckFile =>
+      'Saving as DWG is new. Check the copy in the CAD program you plan to use before you rely on it.';
+
+  @override
+  String get dwgInUse => 'This file is open';
+
+  @override
+  String get dwgChooseAnother => 'Choose another name';
+
+  @override
+  String get dwgTransparency => 'Objects and layers that lose transparency';
+
+  @override
+  String get dwgClip => 'Clip boundaries';
+
+  @override
+  String get dwgLinks => 'Links between objects';
+
+  @override
+  String get dwgPartEdits => 'The copy will not include all part edits.';
+
+  @override
+  String get dwgOtherData =>
+      'Data stored by other programs that DartCAD doesn\'t show';
+
+  @override
+  String get dwgCopyTitle => 'Save a DWG copy?';
+
+  @override
+  String get dwgNearestColor =>
+      'Colors changed to the nearest of 255 standard colors';
+
+  @override
+  String get dwgRenamed => 'Renamed items';
+
+  @override
+  String get dwgViewportLayers => 'Viewport layer settings';
+
+  @override
+  String get dwgSolidEdges => '3D solids kept as edges only';
+
+  @override
+  String get dwgSolidFaces => 'Faces of 3D solids';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'Could not verify these reference paths in the copy\n$names';
+  }
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -5462,6 +5515,59 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get crashWebTitle => 'DartCAD ran into an error last time';
+
+  @override
+  String get saveAsDwg => 'Save as DWG…';
+
+  @override
+  String get dwgCheckFile =>
+      'Saving as DWG is new. Check the copy in the CAD program you plan to use before you rely on it.';
+
+  @override
+  String get dwgInUse => 'This file is open';
+
+  @override
+  String get dwgChooseAnother => 'Choose another name';
+
+  @override
+  String get dwgTransparency => 'Objects and layers that lose transparency';
+
+  @override
+  String get dwgClip => 'Clip boundaries';
+
+  @override
+  String get dwgLinks => 'Links between objects';
+
+  @override
+  String get dwgPartEdits => 'The copy will not include all part edits.';
+
+  @override
+  String get dwgOtherData =>
+      'Data stored by other programs that DartCAD doesn\'t show';
+
+  @override
+  String get dwgCopyTitle => 'Save a DWG copy?';
+
+  @override
+  String get dwgNearestColor =>
+      'Colours changed to the nearest of 255 standard colours';
+
+  @override
+  String get dwgRenamed => 'Renamed items';
+
+  @override
+  String get dwgViewportLayers => 'Viewport layer settings';
+
+  @override
+  String get dwgSolidEdges => '3D solids kept as edges only';
+
+  @override
+  String get dwgSolidFaces => 'Faces of 3D solids';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'Could not verify these reference paths in the copy\n$names';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -8190,4 +8296,57 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get crashWebTitle => 'DartCAD ran into an error last time';
+
+  @override
+  String get saveAsDwg => 'Save as DWG…';
+
+  @override
+  String get dwgCheckFile =>
+      'Saving as DWG is new. Check the copy in the CAD program you plan to use before you rely on it.';
+
+  @override
+  String get dwgInUse => 'This file is open';
+
+  @override
+  String get dwgChooseAnother => 'Choose another name';
+
+  @override
+  String get dwgTransparency => 'Objects and layers that lose transparency';
+
+  @override
+  String get dwgClip => 'Clip boundaries';
+
+  @override
+  String get dwgLinks => 'Links between objects';
+
+  @override
+  String get dwgPartEdits => 'The copy will not include all part edits.';
+
+  @override
+  String get dwgOtherData =>
+      'Data stored by other programs that DartCAD doesn\'t show';
+
+  @override
+  String get dwgCopyTitle => 'Save a DWG copy?';
+
+  @override
+  String get dwgNearestColor =>
+      'Colours changed to the nearest of 255 standard colours';
+
+  @override
+  String get dwgRenamed => 'Renamed items';
+
+  @override
+  String get dwgViewportLayers => 'Viewport layer settings';
+
+  @override
+  String get dwgSolidEdges => '3D solids kept as edges only';
+
+  @override
+  String get dwgSolidFaces => 'Faces of 3D solids';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'Could not verify these reference paths in the copy\n$names';
+  }
 }

@@ -2667,6 +2667,56 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get crashWebTitle => '上次使用 DartCAD 时发生了错误';
+
+  @override
+  String get saveAsDwg => '另存为 DWG…';
+
+  @override
+  String get dwgCheckFile => '另存为 DWG 是一项新功能。正式使用前，请在目标 CAD 软件中检查副本。';
+
+  @override
+  String get dwgInUse => '此文件已打开';
+
+  @override
+  String get dwgChooseAnother => '选择其他名称';
+
+  @override
+  String get dwgTransparency => '将失去透明度的对象和图层';
+
+  @override
+  String get dwgClip => '裁剪边界';
+
+  @override
+  String get dwgLinks => '对象间的关联';
+
+  @override
+  String get dwgPartEdits => '副本不会包含对零件的所有更改。';
+
+  @override
+  String get dwgOtherData => '其他程序保存但 DartCAD 不显示的数据';
+
+  @override
+  String get dwgCopyTitle => '保存 DWG 副本？';
+
+  @override
+  String get dwgNearestColor => '改为 255 种标准色中最接近的颜色';
+
+  @override
+  String get dwgRenamed => '重命名的项目';
+
+  @override
+  String get dwgViewportLayers => '视口图层设置';
+
+  @override
+  String get dwgSolidEdges => '仅保留边的三维实体';
+
+  @override
+  String get dwgSolidFaces => '三维实体的面';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return '无法验证副本中的以下参照路径\n$names';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5328,4 +5378,54 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get crashWebTitle => '上次使用 DartCAD 時發生錯誤';
+
+  @override
+  String get saveAsDwg => '另存為 DWG…';
+
+  @override
+  String get dwgCheckFile => '另存為 DWG 是新功能。正式使用前，請在目標 CAD 軟體中檢查副本。';
+
+  @override
+  String get dwgInUse => '此檔案已開啟';
+
+  @override
+  String get dwgChooseAnother => '選擇其他名稱';
+
+  @override
+  String get dwgTransparency => '將失去透明度的物件和圖層';
+
+  @override
+  String get dwgClip => '裁剪邊界';
+
+  @override
+  String get dwgLinks => '物件之間的關聯';
+
+  @override
+  String get dwgPartEdits => '副本不會包含零件的所有變更。';
+
+  @override
+  String get dwgOtherData => '其他程式儲存但 DartCAD 未顯示的資料';
+
+  @override
+  String get dwgCopyTitle => '儲存 DWG 副本？';
+
+  @override
+  String get dwgNearestColor => '改為 255 種標準色中最接近的顏色';
+
+  @override
+  String get dwgRenamed => '重新命名的項目';
+
+  @override
+  String get dwgViewportLayers => '視埠圖層設定';
+
+  @override
+  String get dwgSolidEdges => '僅保留邊的 3D 實體';
+
+  @override
+  String get dwgSolidFaces => '3D 實體的面';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return '無法驗證副本中的下列參考路徑\n$names';
+  }
 }

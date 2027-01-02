@@ -344,6 +344,7 @@ final _all = <AppTool>[
     shortcut: LogicalKeyboardKey.keyS,
   ),
   AppTool('_saveDxf', CadGlyph.saveAs, label: (l) => l.saveAsDxf),
+  AppTool('_saveDwg', CadGlyph.saveDwg, label: (l) => l.saveAsDwg),
   AppTool('EXPORTPDF', CadGlyph.exportPdf, label: (l) => l.exportPdf),
   AppTool(
     'PLOT',

@@ -19,6 +19,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   cad_dgn: ^0.1.1
+  cad_dwg: ^0.1.1
   cad_dxf: ^0.1.1
   cad_edit: ^0.1.1
   cad_graphics: ^0.1.1

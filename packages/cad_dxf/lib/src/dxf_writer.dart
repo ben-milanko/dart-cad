@@ -8,7 +8,6 @@ import 'dxf_common.dart';
 import 'dxf_data.dart';
 import 'insert_clip.dart';
 import 'kept_solid.dart';
-import 'sheet_views.dart';
 import 'dxf_tags.dart';
 
 /// Writes [drawing] as an AutoCAD 2000 (AC1015) ASCII DXF.
@@ -31,8 +30,14 @@ String writeDxf(CadDrawing drawing) =>
 
 /// [writeDxf] as bytes. The text is pure ASCII (non-ASCII characters are
 /// written as `\U+XXXX` escapes).
-Uint8List encodeDxf(CadDrawing drawing) =>
-    _DxfWriter(sheetViewsAsViewports(drawing)).encode();
+Uint8List encodeDxf(CadDrawing drawing) => _DxfWriter(
+  sheetViewsAsViewports(
+    drawing,
+    formatData: () => drawing.formatData is DxfDrawingData
+        ? drawing.formatData
+        : (DxfDrawingData()..header[r'$PSLTSCALE'] = const DxfTag(70, '0')),
+  ),
+).encode();
 
 /// Pre-encoded ASCII group-code lines (`  0\n`, ` 10\n`, ..., `1079\n`).
 final List<Uint8List> _codeBytes = List.generate(1080, (c) {
@@ -268,56 +273,6 @@ class _MLineStyleOut {
   final CadMLineStyle style;
 }
 
-/// Assigns table names that AutoCAD accepts: invalid characters become
-/// `_` and names that collide case-insensitively get a numeric suffix.
-class _Names {
-  _Names({this.allowStar = false, this.isXrefName});
-
-  final bool allowStar;
-
-  /// Whether a name containing `|` belongs to an xref (`SITE|WALLS`), the
-  /// one place AutoCAD allows that character.
-  final bool Function(String)? isXrefName;
-  final _map = <String, String>{};
-  final _used = <String>{};
-  final order = <String>[];
-
-  static final _invalid = RegExp(r'[<>/\\":;?*|=`,\x00-\x1F]');
-
-  bool has(String original) => _map.containsKey(original);
-
-  /// Registers [original] (once) and returns its output name.
-  String add(String original, {String? fixed}) {
-    final known = _map[original];
-    if (known != null) return known;
-    var name = fixed ?? original;
-    if (fixed == null) {
-      final star = allowStar && name.startsWith('*');
-      final bar = isXrefName?.call(name) ?? false ? name.indexOf('|') : -1;
-      name =
-          (star ? '*' : '') +
-          name.substring(star ? 1 : 0).replaceAll(_invalid, '_');
-      if (bar > 0) name = name.replaceRange(bar, bar + 1, '|');
-      name = name.trim();
-      if (name.isEmpty || name == '*') name = '${name}UNNAMED';
-    }
-    var unique = name;
-    for (var n = 2; _used.contains(unique.toUpperCase()); n++) {
-      unique = '${name}_$n';
-    }
-    _used.add(unique.toUpperCase());
-    _map[original] = unique;
-    order.add(original);
-    return unique;
-  }
-
-  /// Makes [original] write as the already registered [target] name.
-  void alias(String original, String target) =>
-      _map.putIfAbsent(original, () => target);
-
-  String operator [](String original) => _map[original] ?? add(original);
-}
-
 class _BlockOut {
   _BlockOut(this.name, this.entities)
     : base = CadVec3.zero,
@@ -423,11 +378,11 @@ class _DxfWriter {
   /// The entity [_head] writes next, until it has.
   CadEntity? _writing;
 
-  late final _layers = _Names(isXrefName: _isXrefName);
-  late final _ltypes = _Names(isXrefName: _isXrefName);
-  late final _styles = _Names(isXrefName: _isXrefName);
-  final _blocks = _Names(allowStar: true);
-  final _dimStyles = _Names();
+  late final _layers = CadTableNames(isXrefName: _isXrefName);
+  late final _ltypes = CadTableNames(isXrefName: _isXrefName);
+  late final _styles = CadTableNames(isXrefName: _isXrefName);
+  final _blocks = CadTableNames(allowStar: true);
+  final _dimStyles = CadTableNames();
   final _dimStyleHandles = <String, int>{};
 
   /// The dimension styles that are written, by upper-case name.
@@ -450,7 +405,7 @@ class _DxfWriter {
   /// By what they look like: two drawings pasted together can have
   /// different styles of one name.
   final _mlineStyles = <String, _MLineStyleOut>{};
-  final _mlineNames = _Names();
+  final _mlineNames = CadTableNames();
   bool? _wipeoutFrames;
 
   /// Whether any image shows its edge.
@@ -811,7 +766,7 @@ class _DxfWriter {
       final i = sorted.indexWhere((l) => l.name == init);
       if (i > 0) sorted.insert(0, sorted.removeAt(i));
     }
-    final layoutNames = _Names()..add('\u0000model', fixed: 'Model');
+    final layoutNames = CadTableNames()..add('\u0000model', fixed: 'Model');
     final tabs = {for (final l in sorted) l.tabOrder};
     final keepTabs = tabs.length == sorted.length && !tabs.any((t) => t < 1);
     final layoutBlocks = <String>{};
@@ -2057,7 +2012,7 @@ class _DxfWriter {
       for (final l in s.elements) ...[l.offset, l.color, l.linetype],
     ].join('\u0000');
     return _mlineStyles[key] ??= () {
-      final clean = s.name.replaceAll(_Names._invalid, '_').trim();
+      final clean = s.name.replaceAll(CadTableNames.invalid, '_').trim();
       final name = _mlineNames.add(key, fixed: clean.isEmpty ? '_' : clean);
       return _MLineStyleOut(
         name.toUpperCase() == 'STANDARD' ? 0x18 : _alloc(),
@@ -2372,7 +2327,7 @@ class _DxfWriter {
     final imageDict = _images.isEmpty ? 0 : _alloc();
     final imageVars = _images.isEmpty ? 0 : _alloc();
     final frames = _wipeoutFrames == null ? 0 : _alloc();
-    if (!_mlineNames._used.contains('STANDARD')) {
+    if (!_mlineNames.uses('STANDARD')) {
       _mlineStyle(const CadMLineStyle('Standard'));
     }
     dict(root, 0, {
@@ -2391,7 +2346,7 @@ class _DxfWriter {
     dict(mlines, root, {for (final s in _mlineStyles.values) s.name: s.handle});
 
     if (imageDict != 0) {
-      final names = _Names();
+      final names = CadTableNames();
       dict(imageDict, root, {
         for (final e in _images.entries)
           names.add(_imageName(e.key)): e.value.handle,

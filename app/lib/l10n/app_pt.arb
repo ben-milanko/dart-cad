@@ -772,5 +772,21 @@
   "crashSent": "Relatório de falha enviado",
   "crashFailure": "Não foi possível enviar o relatório. Verifique sua conexão e tente de novo.",
   "privacyPolicy": "Política de privacidade",
-  "crashWebTitle": "Ocorreu um erro no DartCAD da última vez"
+  "crashWebTitle": "Ocorreu um erro no DartCAD da última vez",
+  "saveAsDwg": "Salvar como DWG…",
+  "dwgCheckFile": "Salvar como DWG é um recurso novo. Confira a cópia no programa CAD de destino antes de usá-la.",
+  "dwgInUse": "Este arquivo está aberto",
+  "dwgChooseAnother": "Escolher outro nome",
+  "dwgTransparency": "Objetos e camadas que perdem a transparência",
+  "dwgClip": "Limites de recorte",
+  "dwgLinks": "Vínculos entre objetos",
+  "dwgPartEdits": "A cópia não incluirá todas as alterações da peça.",
+  "dwgOtherData": "Dados salvos por outros programas que o DartCAD não mostra",
+  "dwgCopyTitle": "Salvar uma cópia DWG?",
+  "dwgNearestColor": "Cores alteradas para a mais próxima entre as 255 cores padrão",
+  "dwgRenamed": "Itens renomeados",
+  "dwgViewportLayers": "Configurações de camada da janela de visualização",
+  "dwgSolidEdges": "Sólidos 3D dos quais só as arestas são salvas",
+  "dwgSolidFaces": "Faces de sólidos 3D",
+  "dwgCheckLinks": "Não foi possível verificar estes caminhos de referência na cópia\n{names}"
 }

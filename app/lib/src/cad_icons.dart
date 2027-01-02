@@ -127,6 +127,7 @@ enum CadGlyph {
   sampleModel,
   save,
   saveAs,
+  saveDwg,
   exportPdf,
   print,
   undo,

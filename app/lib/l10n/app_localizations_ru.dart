@@ -2773,4 +2773,57 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get crashWebTitle => 'В прошлый раз в DartCAD произошла ошибка';
+
+  @override
+  String get saveAsDwg => 'Сохранить как DWG…';
+
+  @override
+  String get dwgCheckFile =>
+      'Теперь можно сохранять в DWG. Перед использованием проверьте копию в нужной программе САПР.';
+
+  @override
+  String get dwgInUse => 'Этот файл открыт';
+
+  @override
+  String get dwgChooseAnother => 'Выбрать другое имя';
+
+  @override
+  String get dwgTransparency => 'Объекты и слои, которые потеряют прозрачность';
+
+  @override
+  String get dwgClip => 'Границы обрезки';
+
+  @override
+  String get dwgLinks => 'Связи между объектами';
+
+  @override
+  String get dwgPartEdits => 'В копию войдут не все изменения детали.';
+
+  @override
+  String get dwgOtherData =>
+      'Данные других программ, которые DartCAD не показывает';
+
+  @override
+  String get dwgCopyTitle => 'Сохранить копию в DWG?';
+
+  @override
+  String get dwgNearestColor =>
+      'Цвета, заменённые ближайшим из 255 стандартных цветов';
+
+  @override
+  String get dwgRenamed => 'Переименованные элементы';
+
+  @override
+  String get dwgViewportLayers => 'Настройки слоёв видового экрана';
+
+  @override
+  String get dwgSolidEdges => '3D-тела, от которых останутся только рёбра';
+
+  @override
+  String get dwgSolidFaces => 'Грани 3D-тел';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'Не удалось проверить пути к этим ссылкам в копии\n$names';
+  }
 }

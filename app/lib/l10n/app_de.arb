@@ -772,5 +772,21 @@
   "crashSent": "Absturzbericht gesendet",
   "crashFailure": "Der Bericht konnte nicht gesendet werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
   "privacyPolicy": "Datenschutzerklärung",
-  "crashWebTitle": "Bei der letzten Verwendung von DartCAD ist ein Fehler aufgetreten"
+  "crashWebTitle": "Bei der letzten Verwendung von DartCAD ist ein Fehler aufgetreten",
+  "saveAsDwg": "Als DWG speichern…",
+  "dwgCheckFile": "Das Speichern als DWG ist neu. Prüfen Sie die Kopie vor der Verwendung im vorgesehenen CAD-Programm.",
+  "dwgInUse": "Diese Datei ist geöffnet",
+  "dwgChooseAnother": "Anderen Namen wählen",
+  "dwgTransparency": "Objekte und Layer, die ihre Transparenz verlieren",
+  "dwgClip": "Zuschneidegrenzen",
+  "dwgLinks": "Verknüpfungen zwischen Objekten",
+  "dwgPartEdits": "Die Kopie enthält nicht alle Änderungen am Bauteil.",
+  "dwgOtherData": "Daten anderer Programme, die DartCAD nicht anzeigt",
+  "dwgCopyTitle": "DWG-Kopie speichern?",
+  "dwgNearestColor": "Farben, die in die nächstliegende der 255 Standardfarben geändert werden",
+  "dwgRenamed": "Umbenannte Elemente",
+  "dwgViewportLayers": "Layereinstellungen im Ansichtsfenster",
+  "dwgSolidEdges": "3D-Volumenkörper, von denen nur die Kanten bleiben",
+  "dwgSolidFaces": "Flächen von 3D-Volumenkörpern",
+  "dwgCheckLinks": "Diese Referenzpfade in der Kopie konnten nicht geprüft werden\n{names}"
 }

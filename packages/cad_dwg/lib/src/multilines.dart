@@ -109,13 +109,17 @@ CadMLineStyle readMLineStyle(DwgDrawingBuilder b, DwgObject o) {
     name,
     description: description,
     // The same bits as in DXF, but for these pairs, which are swapped.
-    flags: _swapped(_swapped(_swapped(flags, 1, 2), 32, 64), 512, 1024),
+    flags: swapMLineFlags(flags),
     fillColor: fill,
     startAngle: start,
     endAngle: end,
     elements: elements,
   );
 }
+
+/// Its own inverse, for both reading and writing the DWG flag word.
+int swapMLineFlags(int flags) =>
+    _swapped(_swapped(_swapped(flags, 1, 2), 32, 64), 512, 1024);
 
 int _swapped(int flags, int a, int b) =>
     flags & ~(a | b) | (flags & a != 0 ? b : 0) | (flags & b != 0 ? a : 0);

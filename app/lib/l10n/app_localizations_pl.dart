@@ -2770,4 +2770,59 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get crashWebTitle => 'Podczas ostatniego użycia DartCAD wystąpił błąd';
+
+  @override
+  String get saveAsDwg => 'Zapisz jako DWG…';
+
+  @override
+  String get dwgCheckFile =>
+      'Zapisywanie w formacie DWG to nowa funkcja. Przed użyciem sprawdź kopię w docelowym programie CAD.';
+
+  @override
+  String get dwgInUse => 'Ten plik jest otwarty';
+
+  @override
+  String get dwgChooseAnother => 'Wybierz inną nazwę';
+
+  @override
+  String get dwgTransparency =>
+      'Obiekty i warstwy, które tracą przezroczystość';
+
+  @override
+  String get dwgClip => 'Granice przycięcia';
+
+  @override
+  String get dwgLinks => 'Powiązania między obiektami';
+
+  @override
+  String get dwgPartEdits =>
+      'Kopia nie będzie zawierać wszystkich zmian części.';
+
+  @override
+  String get dwgOtherData =>
+      'Dane zapisane przez inne programy, których DartCAD nie wyświetla';
+
+  @override
+  String get dwgCopyTitle => 'Zapisać kopię DWG?';
+
+  @override
+  String get dwgNearestColor =>
+      'Kolory zastąpione najbliższym z 255 kolorów standardowych';
+
+  @override
+  String get dwgRenamed => 'Elementy ze zmienioną nazwą';
+
+  @override
+  String get dwgViewportLayers => 'Ustawienia warstw rzutni';
+
+  @override
+  String get dwgSolidEdges => 'Bryły 3D zapisane tylko jako krawędzie';
+
+  @override
+  String get dwgSolidFaces => 'Ściany brył 3D';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'Nie udało się sprawdzić tych ścieżek odniesień w kopii\n$names';
+  }
 }

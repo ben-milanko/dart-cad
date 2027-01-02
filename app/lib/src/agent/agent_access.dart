@@ -56,6 +56,12 @@ class AgentAccess extends ChangeNotifier {
   /// Always the same, because the agent's settings have it.
   static const port = 47823;
 
+  int _listenPort = port;
+
+  /// A widget test must never compete with an open copy of the app.
+  @visibleForTesting
+  void useFreePort() => _listenPort = 0;
+
   static bool get isSupported => server.isSupported;
 
   Preferences? _preferences;
@@ -139,7 +145,7 @@ class AgentAccess extends ChangeNotifier {
     if (key.isEmpty) _newKey();
     try {
       final started = await server.AgentServer.start(
-        port: port,
+        port: _listenPort,
         isKey: (sent) => key.isNotEmpty && _same(sent, key),
         tools: tools.all,
       );

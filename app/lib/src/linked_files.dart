@@ -70,6 +70,10 @@ class LinkedFiles extends CadXrefReader {
     ];
   }
 
+  /// The location named by the drawing, even for a missing file or
+  /// a folder we may not read. This does no file system access.
+  String? targetOf(String path) => _places(path, null).firstOrNull;
+
   @override
   String? locate(String path, String? from) {
     for (final place in _places(path, from)) {

@@ -2753,4 +2753,59 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get crashWebTitle => 'Se produjo un error en DartCAD la última vez';
+
+  @override
+  String get saveAsDwg => 'Guardar como DWG…';
+
+  @override
+  String get dwgCheckFile =>
+      'Guardar como DWG es una función nueva. Compruebe la copia en el programa CAD de destino antes de usarla.';
+
+  @override
+  String get dwgInUse => 'Este archivo está abierto';
+
+  @override
+  String get dwgChooseAnother => 'Elegir otro nombre';
+
+  @override
+  String get dwgTransparency => 'Objetos y capas que pierden transparencia';
+
+  @override
+  String get dwgClip => 'Límites de recorte';
+
+  @override
+  String get dwgLinks => 'Vínculos entre objetos';
+
+  @override
+  String get dwgPartEdits =>
+      'La copia no incluirá todos los cambios de la pieza.';
+
+  @override
+  String get dwgOtherData =>
+      'Datos guardados por otros programas que DartCAD no muestra';
+
+  @override
+  String get dwgCopyTitle => '¿Guardar una copia en DWG?';
+
+  @override
+  String get dwgNearestColor =>
+      'Colores que cambian al más cercano de los 255 estándar';
+
+  @override
+  String get dwgRenamed => 'Elementos renombrados';
+
+  @override
+  String get dwgViewportLayers => 'Ajustes de capa de la ventana gráfica';
+
+  @override
+  String get dwgSolidEdges =>
+      'Sólidos 3D de los que solo se guardan las aristas';
+
+  @override
+  String get dwgSolidFaces => 'Caras de sólidos 3D';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'No se pudieron comprobar estas rutas de referencia en la copia\n$names';
+  }
 }

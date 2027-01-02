@@ -51,6 +51,10 @@ class OpenFile {
   String? dgnPath;
   String? dgnWarned;
 
+  /// Retain the source even after Save as DXF changes the tab's path.
+  String? dwgSource;
+  bool dwgWarned = false;
+
   /// Files of pictures imported from PDFs, by lower-case name, which have to
   /// be saved with the drawing.
   final newImages = <String>{};
@@ -184,6 +188,7 @@ class DocumentTab with DocumentTabEntry {
         (d.omitted.isNotEmpty || d.simplified.isNotEmpty || damaged(d));
     controller = next;
     file
+      ..dwgSource = d.format == CadFormat.dwg ? path : null
       ..lossyPath = lossy ? path : null
       ..dgnPath = canEncodeDgn(d) ? path : null;
   }

@@ -4771,6 +4771,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'DartCAD ran into an error last time'**
   String get crashWebTitle;
+
+  /// File menu and tool that save a separate DWG copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as DWG…'**
+  String get saveAsDwg;
+
+  /// First DWG export warning, shown once per drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving as DWG is new. Check the copy in the CAD program you plan to use before you rely on it.'**
+  String get dwgCheckFile;
+
+  /// Title above the file name when the chosen DWG is open.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is open'**
+  String get dwgInUse;
+
+  /// Button to reopen the file picker for a DWG copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another name'**
+  String get dwgChooseAnother;
+
+  /// DWG warning for transparency that cannot be preserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Objects and layers that lose transparency'**
+  String get dwgTransparency;
+
+  /// DWG warning for omitted clipping boundaries.
+  ///
+  /// In en, this message translates to:
+  /// **'Clip boundaries'**
+  String get dwgClip;
+
+  /// DWG warning for lost associations such as dimensions following an object.
+  ///
+  /// In en, this message translates to:
+  /// **'Links between objects'**
+  String get dwgLinks;
+
+  /// DWG warning about edits still in the part editor.
+  ///
+  /// In en, this message translates to:
+  /// **'The copy will not include all part edits.'**
+  String get dwgPartEdits;
+
+  /// Data from another program or an unknown object in a DWG.
+  ///
+  /// In en, this message translates to:
+  /// **'Data stored by other programs that DartCAD doesn\'t show'**
+  String get dwgOtherData;
+
+  /// Title of the DWG copy confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a DWG copy?'**
+  String get dwgCopyTitle;
+
+  /// DWG copy warning. Followed by a count of affected items.
+  ///
+  /// In en, this message translates to:
+  /// **'Colors changed to the nearest of 255 standard colors'**
+  String get dwgNearestColor;
+
+  /// DWG copy warning. Followed by a count of affected items.
+  ///
+  /// In en, this message translates to:
+  /// **'Renamed items'**
+  String get dwgRenamed;
+
+  /// DWG copy warning. Followed by a count of affected items.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewport layer settings'**
+  String get dwgViewportLayers;
+
+  /// DWG copy warning. Followed by a count of affected items.
+  ///
+  /// In en, this message translates to:
+  /// **'3D solids kept as edges only'**
+  String get dwgSolidEdges;
+
+  /// DWG copy warning. Followed by a count of affected items.
+  ///
+  /// In en, this message translates to:
+  /// **'Faces of 3D solids'**
+  String get dwgSolidFaces;
+
+  /// After saving a DWG copy, list the external drawings whose paths could not be verified.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify these reference paths in the copy\n{names}'**
+  String dwgCheckLinks(String names);
 }
 
 class _AppLocalizationsDelegate

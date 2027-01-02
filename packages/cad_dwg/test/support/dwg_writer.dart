@@ -8,6 +8,7 @@ library;
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:cad_dwg/src/bit_reader.dart' show dwgCrc16;
 import 'package:cad_dwg/src/bit_writer.dart';
 import 'package:cad_dwg/src/dwg_file.dart';
 import 'package:cad_model/cad_model.dart';
@@ -16,18 +17,6 @@ export 'package:cad_dwg/src/bit_writer.dart';
 
 /// Additional fields and deliberately forced encodings for reader tests.
 extension FixtureBits on BitWriter {
-  void bl(int v) {
-    if (v == 0) {
-      bb(2);
-    } else if (v > 0 && v < 256) {
-      bb(1);
-      rc(v);
-    } else {
-      bb(0);
-      rl(v);
-    }
-  }
-
   void bll(int v) {
     var n = 0;
     while (n < 7 && (v >> (8 * n)) != 0) {
@@ -57,45 +46,6 @@ extension FixtureBits on BitWriter {
     for (var i = 0; i < 4; i++) {
       rc(b.getUint8(i));
     }
-  }
-
-  void mc(int v) {
-    var x = v.abs();
-    while (x >= 0x40) {
-      rc(0x80 | (x & 0x7F));
-      x >>= 7;
-    }
-    rc(x | (v < 0 ? 0x40 : 0));
-  }
-
-  void umc(int v) {
-    var x = v;
-    while (x >= 0x80) {
-      rc(0x80 | (x & 0x7F));
-      x >>= 7;
-    }
-    rc(x);
-  }
-
-  void ms(int v) {
-    if (v < 0x8000) {
-      rs(v);
-    } else {
-      rs(0x8000 | (v & 0x7FFF));
-      rs(v >> 15);
-    }
-  }
-
-  void handle(int code, int value) {
-    final out = <int>[];
-    var x = value;
-    while (x != 0) {
-      out.insert(0, x & 0xFF);
-      x >>= 8;
-    }
-    bits(code, 4);
-    bits(out.length, 4);
-    bytes(out);
   }
 
   void t(String s) {
@@ -334,7 +284,7 @@ class ObjWriter {
   }
 
   /// The encoded object: MS size, [UMC handle bits], data and handle
-  /// streams, and a (zero) CRC.
+  /// streams, and a CRC.
   Uint8List encode() {
     final body = BitWriter()..append(d);
     if (version.isR2007Plus) {
@@ -359,7 +309,7 @@ class ObjWriter {
     final out = BitWriter()..ms(bytes.length);
     if (version.isR2010Plus) out.umc(bytes.length * 8 - dataBits);
     out.bytes(bytes);
-    out.rs(0);
+    out.rs(dwgCrc16(out.toBytes(), 0xc0c1));
     return out.toBytes();
   }
 }

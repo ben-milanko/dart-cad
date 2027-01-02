@@ -17,6 +17,9 @@ Uint8List? headerVarsOf(Uint8List? section, {required bool extraSizeWord}) {
 class DwgHeaderVars {
   double ltScale = 1;
 
+  /// Bit offset immediately after CEPSNTYPE, if reached.
+  int? afterPlotStyleType;
+
   /// `$INSUNITS`, or null before R2000 or when it could not be read.
   int? insUnits;
 
@@ -191,6 +194,7 @@ class _HeaderWalker {
       );
     }
     out.insUnits = insUnits;
+    out.afterPlotStyleType = r.bitPosition;
   }
 
   /// DIMPOST to DIMLWE, R2000 and later.

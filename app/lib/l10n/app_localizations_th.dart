@@ -2702,4 +2702,56 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get crashWebTitle => 'ครั้งที่แล้วเกิดข้อผิดพลาดใน DartCAD';
+
+  @override
+  String get saveAsDwg => 'บันทึกเป็น DWG…';
+
+  @override
+  String get dwgCheckFile =>
+      'การบันทึกเป็น DWG เป็นฟีเจอร์ใหม่ โปรดตรวจสอบสำเนาในโปรแกรม CAD ปลายทางก่อนใช้งานจริง';
+
+  @override
+  String get dwgInUse => 'ไฟล์นี้เปิดอยู่';
+
+  @override
+  String get dwgChooseAnother => 'เลือกชื่ออื่น';
+
+  @override
+  String get dwgTransparency => 'วัตถุและเลเยอร์ที่จะสูญเสียความโปร่งใส';
+
+  @override
+  String get dwgClip => 'ขอบเขตการตัด';
+
+  @override
+  String get dwgLinks => 'การเชื่อมโยงระหว่างวัตถุ';
+
+  @override
+  String get dwgPartEdits => 'สำเนาจะไม่รวมการแก้ไขชิ้นส่วนทั้งหมด';
+
+  @override
+  String get dwgOtherData => 'ข้อมูลที่โปรแกรมอื่นบันทึกไว้และ DartCAD ไม่แสดง';
+
+  @override
+  String get dwgCopyTitle => 'บันทึกสำเนา DWG ไหม';
+
+  @override
+  String get dwgNearestColor =>
+      'สีที่จะเปลี่ยนเป็นสีที่ใกล้ที่สุดจาก 255 สีมาตรฐาน';
+
+  @override
+  String get dwgRenamed => 'รายการที่เปลี่ยนชื่อ';
+
+  @override
+  String get dwgViewportLayers => 'การตั้งค่าเลเยอร์ของวิวพอร์ต';
+
+  @override
+  String get dwgSolidEdges => 'วัตถุตัน 3 มิติที่เก็บเฉพาะขอบ';
+
+  @override
+  String get dwgSolidFaces => 'ผิวหน้าของวัตถุตัน 3 มิติ';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'ไม่สามารถตรวจสอบเส้นทางอ้างอิงเหล่านี้ในสำเนาได้\n$names';
+  }
 }

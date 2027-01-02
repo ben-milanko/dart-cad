@@ -2,9 +2,6 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 
-import 'dxf_data.dart';
-import 'dxf_tags.dart';
-
 /// [d] with what its layouts show of model space through block references
 /// turned into viewports, or [d] itself when there is nothing to turn.
 ///
@@ -13,7 +10,10 @@ import 'dxf_tags.dart';
 /// stop following the model; a viewport is AutoCAD's own way to show it,
 /// cropped to its window. References a viewport can't stand for (not
 /// cropped to an upright rectangle, mirrored or stretched) stay blocks.
-CadDrawing sheetViewsAsViewports(CadDrawing d) {
+CadDrawing sheetViewsAsViewports(
+  CadDrawing d, {
+  Object? Function()? formatData,
+}) {
   final views = <String, CadBlock>{
     for (final b in d.blocks.values)
       if (identical(b.entities, d.modelSpace) ||
@@ -69,11 +69,6 @@ CadDrawing sheetViewsAsViewports(CadDrawing d) {
     if (!used.contains(key) && !layouts.contains(key)) blocks.remove(b.name);
   }
 
-  final data = switch (d.formatData) {
-    final DxfDrawingData x => x,
-    // Dashes keep their size relative to the model, as in the reference.
-    _ => DxfDrawingData()..header[r'$PSLTSCALE'] = const DxfTag(70, '0'),
-  };
   return CadDrawing(
     format: d.format,
     version: d.version,
@@ -95,7 +90,8 @@ CadDrawing sheetViewsAsViewports(CadDrawing d) {
     linetypeScale: d.linetypeScale,
     omitted: d.omitted,
     simplified: d.simplified,
-    formatData: data,
+    modelView: d.modelView,
+    formatData: formatData == null ? d.formatData : formatData(),
   );
 }
 

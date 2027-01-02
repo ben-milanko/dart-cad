@@ -772,5 +772,21 @@
   "crashSent": "Crashmelding verzonden",
   "crashFailure": "De melding kon niet worden verzonden. Controleer je verbinding en probeer het opnieuw.",
   "privacyPolicy": "Privacybeleid",
-  "crashWebTitle": "De vorige keer is er een fout opgetreden in DartCAD"
+  "crashWebTitle": "De vorige keer is er een fout opgetreden in DartCAD",
+  "saveAsDwg": "Opslaan als DWG…",
+  "dwgCheckFile": "Opslaan als DWG is nieuw. Controleer de kopie vóór gebruik in het beoogde CAD-programma.",
+  "dwgInUse": "Dit bestand is geopend",
+  "dwgChooseAnother": "Andere naam kiezen",
+  "dwgTransparency": "Objecten en lagen die hun transparantie verliezen",
+  "dwgClip": "Bijsnijdgrenzen",
+  "dwgLinks": "Koppelingen tussen objecten",
+  "dwgPartEdits": "De kopie bevat niet alle wijzigingen aan het onderdeel.",
+  "dwgOtherData": "Gegevens uit andere programma’s die DartCAD niet toont",
+  "dwgCopyTitle": "Een DWG-kopie opslaan?",
+  "dwgNearestColor": "Kleuren vervangen door de dichtstbijzijnde van 255 standaardkleuren",
+  "dwgRenamed": "Hernoemde items",
+  "dwgViewportLayers": "Laaginstellingen van het kijkvenster",
+  "dwgSolidEdges": "3D-volumes waarvan alleen de randen blijven",
+  "dwgSolidFaces": "Vlakken van 3D-volumes",
+  "dwgCheckLinks": "Deze verwijzingspaden in de kopie konden niet worden gecontroleerd\n{names}"
 }

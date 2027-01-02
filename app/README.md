@@ -2,7 +2,7 @@
 
 The app for dart-cad: opens and edits AutoCAD DWG (R13–2018) and DXF
 (R12–2018) and MicroStation DGN (V7 and V8) drawings, and imports PDFs, on macOS, Windows,
-Linux, iOS, Android and the web. Edits save as AutoCAD 2000 DXF.
+Linux, iOS, Android and the web. Save AutoCAD 2000 DXF or DWG copies, or save supported edits to DGN V8.
 
 ## Parts from other programs
 
@@ -47,6 +47,22 @@ Save as DXF, asks where: a save dialog on desktop, a download on the web,
 the share sheet on phones. A dot after the file name means there are unsaved
 changes, and closing the drawing, the window or the browser tab asks first,
 as does Back on Android. Swiping the app away on a phone can't ask.
+
+**File → Save as DWG…** (`_saveDwg`) makes an AutoCAD 2000 copy. It uses
+the same picker, download or share sheet as DXF. It leaves the tab and its
+path alone. Save still defaults to DXF for a drawing opened from DWG.
+On desktop, if you pick a DWG that is open, DartCAD shows its name.
+Choose another name or cancel to leave the file untouched.
+
+The first time, check the reminder to open the copy in the CAD program
+that will use it. The same dialog lists known losses from opening and
+saving, with counts, before you choose a destination. Cancel stops the save.
+A copy with losses leaves unsaved edits marked. For example, true colours
+become indexed colours and images are left out. On desktop, the copy points
+to linked files from its new folder. Check the paths named in any warning
+after saving. Downloads and phone shares keep the original paths. Send the
+linked files too and keep the same relative folder layout.
+See [DWG support and checks](../packages/cad_dwg/README.md#saving-a-copy).
 
 A drawing opened from a DGN V8 file also has Save as DGN, which has the
 Cmd/Ctrl+Shift+S shortcut there. The saved file is the original with the

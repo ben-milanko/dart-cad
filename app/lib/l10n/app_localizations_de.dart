@@ -2754,4 +2754,60 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get crashWebTitle =>
       'Bei der letzten Verwendung von DartCAD ist ein Fehler aufgetreten';
+
+  @override
+  String get saveAsDwg => 'Als DWG speichern…';
+
+  @override
+  String get dwgCheckFile =>
+      'Das Speichern als DWG ist neu. Prüfen Sie die Kopie vor der Verwendung im vorgesehenen CAD-Programm.';
+
+  @override
+  String get dwgInUse => 'Diese Datei ist geöffnet';
+
+  @override
+  String get dwgChooseAnother => 'Anderen Namen wählen';
+
+  @override
+  String get dwgTransparency =>
+      'Objekte und Layer, die ihre Transparenz verlieren';
+
+  @override
+  String get dwgClip => 'Zuschneidegrenzen';
+
+  @override
+  String get dwgLinks => 'Verknüpfungen zwischen Objekten';
+
+  @override
+  String get dwgPartEdits =>
+      'Die Kopie enthält nicht alle Änderungen am Bauteil.';
+
+  @override
+  String get dwgOtherData =>
+      'Daten anderer Programme, die DartCAD nicht anzeigt';
+
+  @override
+  String get dwgCopyTitle => 'DWG-Kopie speichern?';
+
+  @override
+  String get dwgNearestColor =>
+      'Farben, die in die nächstliegende der 255 Standardfarben geändert werden';
+
+  @override
+  String get dwgRenamed => 'Umbenannte Elemente';
+
+  @override
+  String get dwgViewportLayers => 'Layereinstellungen im Ansichtsfenster';
+
+  @override
+  String get dwgSolidEdges =>
+      '3D-Volumenkörper, von denen nur die Kanten bleiben';
+
+  @override
+  String get dwgSolidFaces => 'Flächen von 3D-Volumenkörpern';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'Diese Referenzpfade in der Kopie konnten nicht geprüft werden\n$names';
+  }
 }
