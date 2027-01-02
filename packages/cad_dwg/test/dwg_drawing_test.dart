@@ -888,6 +888,7 @@ void main() {
           messages(dr),
           contains(startsWith('objects that failed to decode: HATCH x1')),
         );
+        expect(dr.omitted, containsPair('HATCH', 1));
         expect(messages(dr), contains(contains('unknown hatch edge type')));
       });
 
@@ -946,6 +947,8 @@ void main() {
         b.add(b.entity(DwgType.region, 0x83));
         final d = build(b);
         expect(d.modelSpace, isEmpty);
+        expect(d.omitted, containsPair('SHAPE', 2));
+        expect(d.omitted, containsPair('REGION', 1));
         expect(
           messages(d),
           contains('entity types not drawn yet: SHAPE x2, REGION x1'),

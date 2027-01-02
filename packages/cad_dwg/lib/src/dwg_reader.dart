@@ -76,6 +76,14 @@ class DwgDrawingBuilder {
   final DwgFile file;
   final DwgObjectReader reader;
   final _diag = <CadDiagnostic>[];
+  final _omitted = <String, int>{};
+  final _simplified = <String, int>{};
+  final _partRecords = <int>{};
+
+  void omit(String name) => _omitted[name] = (_omitted[name] ?? 0) + 1;
+  void simplify(String name) =>
+      _simplified[name] = (_simplified[name] ?? 0) + 1;
+
   final _skipped = <String, int>{};
   final _failed = <String, int>{};
   final _firstError = <String, String>{};
@@ -213,7 +221,18 @@ class DwgDrawingBuilder {
     final orderTypes = <int>[];
     for (final handle in file.objectMap.keys) {
       final type = reader.peekType(handle);
-      if (type == null) continue;
+      if (type == null) {
+        omit('OBJECT');
+        continue;
+      }
+      // Ordinary controls and dictionaries are structural. Count unknown
+      // objects by instance, never by the mere presence of a class.
+      if (!reader.isEntityType(type) &&
+          (reader.canonicalType(type) >= 500 ||
+              DwgType.fixedName(type) == null ||
+              const {0x3d, 0x3f, 0x48, 0x51, 0x1f3}.contains(type))) {
+        omit(reader.typeName(type));
+      }
       (byType[type] ??= []).add(handle);
       order.add(handle);
       orderTypes.add(type);
@@ -272,6 +291,13 @@ class DwgDrawingBuilder {
       }, h);
     }
 
+    // Keep unused styles as well. A later edit can still select one.
+    for (final h in byType[DwgType.dimStyle] ?? const <int>[]) {
+      dimStyle(h);
+    }
+    for (final h in byType[DwgType.xrecord] ?? const <int>[]) {
+      if (!_partRecords.contains(h)) omit('XRECORD');
+    }
     final decoder = DwgEntityDecoder(this);
     final records = <int, DwgEntityRecord>{};
     for (var i = 0; i < order.length; i++) {
@@ -308,7 +334,11 @@ class DwgDrawingBuilder {
         1 => paperHandle,
         _ => rec.header.owner,
       };
-      if (owner == null) continue;
+      if (owner == null ||
+          !records.containsKey(owner) && !_blocks.containsKey(owner)) {
+        omit(rec.typeName);
+        continue;
+      }
       final parent = records[owner];
       if (parent != null) {
         parent.children.add(rec);
@@ -375,6 +405,14 @@ class DwgDrawingBuilder {
       for (final rec in recs) {
         _guard(rec.typeName, () {
           final made = rec.finish(rec);
+          if (made.isEmpty &&
+              !const {
+                DwgType.block,
+                DwgType.endblk,
+                DwgType.seqend,
+              }.contains(rec.type)) {
+            omit(rec.typeName);
+          }
           if (linking && made.length == 1) byHandle[rec.handle] = made.single;
           entities.addAll(made);
         });
@@ -481,6 +519,18 @@ class DwgDrawingBuilder {
         );
       }
     }
+    void include(Map<String, int> target, Map<String, int> counts) {
+      for (final e in counts.entries) {
+        target[e.key] = (target[e.key] ?? 0) + e.value;
+      }
+    }
+
+    for (final counts in [_skipped, _failed, _omitted]) {
+      include(drawing.omitted, counts);
+    }
+    for (final counts in [_pictured, _outlined, _simplified]) {
+      include(drawing.simplified, counts);
+    }
     drawing.diagnostics.addAll(_diag);
     for (final style in _dimStyles.values) {
       drawing.dimStyles.putIfAbsent(style.name, () => style);
@@ -512,6 +562,7 @@ class DwgDrawingBuilder {
         'INSUNITS $insUnits has no model equivalent; read as unitless',
       ),
     );
+    simplify('INSUNITS');
     return CadUnits.unitless;
   }
 
@@ -970,12 +1021,12 @@ class DwgDrawingBuilder {
     final pattern = <double>[];
     for (var i = 0; i < n; i++) {
       pattern.add(r.readBD());
-      r.readBS();
+      final shape = r.readBS();
       r.readRD();
       r.readRD();
       r.readBD();
       r.readBD();
-      r.readBS();
+      if (r.readBS() != 0 || shape != 0) simplify('LTYPE');
     }
     ltypeNames[o.handle] = name;
     drawing.linetypes[name] = CadLinetype(
@@ -1065,7 +1116,7 @@ class DwgDrawingBuilder {
     if (o.dictionary != 0 && o.version.isR2000Plus && !info.isXref) {
       // A broken design record mustn't take the visible block with it.
       _guard('XRECORD', () {
-        info.source = readPartRecord(reader, o);
+        info.source = readPartRecord(reader, o, onRead: _partRecords.add);
       }, handle);
     }
   }

@@ -485,6 +485,8 @@ void main() {
         expect(d.block(a.block)!.entities, hasLength(2));
         expect(d.block(a.block)!.isAnonymous, isTrue);
         final notes = d.diagnostics.join('\n');
+        expect(d.simplified['MCSPART'], 2);
+        expect(d.omitted['MCSPART'], 3);
         expect(notes, contains('pictures stored with them: MCSPART x2'));
         expect(notes, contains('not drawn yet: MCSPART x2'));
       });

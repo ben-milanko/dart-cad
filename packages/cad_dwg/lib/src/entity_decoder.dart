@@ -170,11 +170,13 @@ class DwgEntityDecoder {
       // A table is a reference to the anonymous block (*T) that holds what
       // it looks like, with its cells as data after the INSERT fields.
       case DwgType.table:
+        if (o.type == DwgType.table) b.simplify(o.typeName);
         return _insert(o, h, p);
       case DwgType.leader:
         return single(readLeader(b, o, p));
       case DwgType.multileader:
         final leader = readMultiLeader(b, o, p);
+        b.simplify(o.typeName);
         return rec((_) => leader.toEntities());
       case DwgType.image:
         return single(readImage(b, o, p));
@@ -255,6 +257,7 @@ class DwgEntityDecoder {
       try {
         (e, handle) = readDimension(b, o, p);
       } on DwgFormatException {
+        b.simplify(o.typeName);
         // Damaged, but its block may still show it.
         o.readHandle(); // dimstyle
         handle = o.readHandle();
