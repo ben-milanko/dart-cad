@@ -29,8 +29,9 @@ function Running { @(Get-Process dartcad -ErrorAction SilentlyContinue) }
 
 # WaitForExit also succeeds when the process crashes. Preserve the note
 # before restarting, since the next launch can consume it.
-function Close-DartCAD($stage) {
-  $process = (Running)[0]
+# Keep the launch handle. A process rediscovered by name can lose its
+# exit code once it has terminated.
+function Close-DartCAD($process, $stage) {
   Check ($process.CloseMainWindow()) "close requested after $stage"
   Check ($process.WaitForExit(20000)) "closed after $stage"
   $note = "$env:APPDATA\$company\DartCAD\crash-note.txt"
@@ -91,14 +92,14 @@ Check (Test-Path 'HKCU:\Software\Classes\DartCAD.Drawing\shell\open\command') 'i
 $command = (Get-Item 'HKCU:\Software\Classes\DartCAD.Drawing\shell\open\command').GetValue('')
 Check ($command -eq "`"$app`" `"%1`"") "the command is right: $command"
 
-Start-Process $app "`"$one`""
+$instance = Start-Process $app "`"$one`"" -PassThru
 Check (WaitOpen 'first plan.dxf') 'a drawing opens as the app starts'
 Start-Sleep 8
 Picture '1-first'
 Check ((Running).Count -eq 1) 'one is running'
 
-Close-DartCAD 'drawing'
-Start-Process $app "`"$one`""
+Close-DartCAD $instance 'drawing'
+$instance = Start-Process $app "`"$one`"" -PassThru
 Start-Sleep 8
 Check ((Running).Count -eq 1) 'the drawing opens again'
 
@@ -121,13 +122,13 @@ Picture '4-part'
 Check ((Running).Count -eq 1) 'it still runs with a 3D view'
 
 # Nothing was changed, so it closes without asking.
-Close-DartCAD 'part'
+Close-DartCAD $instance 'part'
 
-Start-Process $app
+$instance = Start-Process $app -PassThru
 Start-Sleep 10
 Picture '5-again'
 Check ((Running).Count -eq 1) 'it starts again with the same files'
-Close-DartCAD 'restart'
+Close-DartCAD $instance 'restart'
 
 $remove = Start-Process "$env:LOCALAPPDATA\Programs\DartCAD\unins000.exe" '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
 Check ($remove.ExitCode -eq 0) 'it can be removed'
