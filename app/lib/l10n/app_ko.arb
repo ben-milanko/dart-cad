@@ -776,9 +776,15 @@
   "saveAsDwg": "DWG로 저장…",
   "dwgCheckFile": "DWG로 저장은 새 기능입니다. 사본을 사용하기 전에 사용할 CAD 프로그램에서 확인하세요.",
   "dwgInUse": "이 파일은 열려 있습니다. 다른 이름을 선택하세요.",
-  "dwgTransparency": "투명도",
+  "dwgTransparency": "투명도가 사라지는 객체 및 도면층",
   "dwgClip": "자르기 경계",
   "dwgLinks": "객체 간 연결",
   "dwgPartEdits": "부품 변경 사항 중 일부는 사본에 포함되지 않습니다.",
-  "dwgOtherData": "기타 데이터"
+  "dwgOtherData": "다른 프로그램에서 저장했지만 DartCAD에 표시되지 않는 데이터",
+  "dwgCopyTitle": "DWG 사본을 저장할까요?",
+  "dwgNearestColor": "표준 255색 중 가장 가까운 색으로 바뀌는 색상",
+  "dwgRenamed": "이름이 바뀌는 항목",
+  "dwgViewportLayers": "뷰포트 도면층 설정",
+  "dwgSolidEdges": "모서리만 저장되는 3D 솔리드",
+  "dwgSolidFaces": "3D 솔리드의 면"
 }

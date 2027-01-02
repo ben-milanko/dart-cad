@@ -2729,7 +2729,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get dwgInUse => 'Tệp này đang mở. Hãy chọn tên khác.';
 
   @override
-  String get dwgTransparency => 'Độ trong suốt';
+  String get dwgTransparency => 'Đối tượng và lớp sẽ mất độ trong suốt';
 
   @override
   String get dwgClip => 'Đường bao cắt';
@@ -2742,5 +2742,25 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bản sao sẽ không chứa tất cả thay đổi của chi tiết.';
 
   @override
-  String get dwgOtherData => 'Dữ liệu khác';
+  String get dwgOtherData =>
+      'Dữ liệu do chương trình khác lưu mà DartCAD không hiển thị';
+
+  @override
+  String get dwgCopyTitle => 'Lưu bản sao DWG?';
+
+  @override
+  String get dwgNearestColor =>
+      'Màu được đổi thành màu gần nhất trong 255 màu chuẩn';
+
+  @override
+  String get dwgRenamed => 'Mục được đổi tên';
+
+  @override
+  String get dwgViewportLayers => 'Thiết lập lớp của khung nhìn';
+
+  @override
+  String get dwgSolidEdges => 'Khối 3D chỉ giữ lại các cạnh';
+
+  @override
+  String get dwgSolidFaces => 'Các mặt của khối 3D';
 }

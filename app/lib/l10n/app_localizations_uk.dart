@@ -2786,7 +2786,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get dwgInUse => 'Цей файл відкрито. Виберіть інше ім’я.';
 
   @override
-  String get dwgTransparency => 'Прозорість';
+  String get dwgTransparency => 'Об’єкти й шари, які втратять прозорість';
 
   @override
   String get dwgClip => 'Межі обрізання';
@@ -2798,5 +2798,24 @@ class AppLocalizationsUk extends AppLocalizations {
   String get dwgPartEdits => 'Копія міститиме не всі зміни деталі.';
 
   @override
-  String get dwgOtherData => 'Інші дані';
+  String get dwgOtherData => 'Дані інших програм, які DartCAD не показує';
+
+  @override
+  String get dwgCopyTitle => 'Зберегти копію DWG?';
+
+  @override
+  String get dwgNearestColor =>
+      'Кольори, замінені найближчим із 255 стандартних кольорів';
+
+  @override
+  String get dwgRenamed => 'Перейменовані елементи';
+
+  @override
+  String get dwgViewportLayers => 'Параметри шарів видового екрана';
+
+  @override
+  String get dwgSolidEdges => '3D-тіла, від яких залишаться лише ребра';
+
+  @override
+  String get dwgSolidFaces => 'Грані 3D-тіл';
 }

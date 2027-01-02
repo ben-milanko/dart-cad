@@ -776,9 +776,15 @@
   "saveAsDwg": "另存为 DWG…",
   "dwgCheckFile": "另存为 DWG 是一项新功能。正式使用前，请在目标 CAD 软件中检查副本。",
   "dwgInUse": "此文件已打开。请选择其他名称。",
-  "dwgTransparency": "透明度",
+  "dwgTransparency": "将失去透明度的对象和图层",
   "dwgClip": "裁剪边界",
   "dwgLinks": "对象间的关联",
   "dwgPartEdits": "副本不会包含对零件的所有更改。",
-  "dwgOtherData": "其他数据"
+  "dwgOtherData": "其他程序保存但 DartCAD 不显示的数据",
+  "dwgCopyTitle": "保存 DWG 副本？",
+  "dwgNearestColor": "改为 255 种标准色中最接近的颜色",
+  "dwgRenamed": "重命名的项目",
+  "dwgViewportLayers": "视口图层设置",
+  "dwgSolidEdges": "仅保留边的三维实体",
+  "dwgSolidFaces": "三维实体的面"
 }

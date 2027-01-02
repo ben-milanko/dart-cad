@@ -776,9 +776,15 @@
   "saveAsDwg": "DWG olarak kaydet…",
   "dwgCheckFile": "DWG olarak kaydetme yeni bir özelliktir. Kopyayı kullanmadan önce hedef CAD programında kontrol edin.",
   "dwgInUse": "Bu dosya açık. Başka bir ad seçin.",
-  "dwgTransparency": "Saydamlık",
+  "dwgTransparency": "Saydamlığını kaybeden nesneler ve katmanlar",
   "dwgClip": "Kırpma sınırları",
   "dwgLinks": "Nesneler arasındaki bağlantılar",
   "dwgPartEdits": "Kopya, parçadaki tüm değişiklikleri içermeyecek.",
-  "dwgOtherData": "Diğer veriler"
+  "dwgOtherData": "Diğer programların kaydettiği ve DartCAD’in göstermediği veriler",
+  "dwgCopyTitle": "DWG kopyası kaydedilsin mi?",
+  "dwgNearestColor": "255 standart renkten en yakınıyla değiştirilen renkler",
+  "dwgRenamed": "Yeniden adlandırılan öğeler",
+  "dwgViewportLayers": "Görünüm penceresinin katman ayarları",
+  "dwgSolidEdges": "Yalnızca kenarları kaydedilen 3B katılar",
+  "dwgSolidFaces": "3B katıların yüzleri"
 }

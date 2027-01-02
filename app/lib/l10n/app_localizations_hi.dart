@@ -2752,7 +2752,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get dwgInUse => 'यह फ़ाइल खुली है। कोई और नाम चुनें।';
 
   @override
-  String get dwgTransparency => 'पारदर्शिता';
+  String get dwgTransparency => 'ऑब्जेक्ट और लेयर जिनकी पारदर्शिता हट जाएगी';
 
   @override
   String get dwgClip => 'क्लिप की सीमाएँ';
@@ -2764,5 +2764,25 @@ class AppLocalizationsHi extends AppLocalizations {
   String get dwgPartEdits => 'कॉपी में पुर्जे के सभी बदलाव शामिल नहीं होंगे।';
 
   @override
-  String get dwgOtherData => 'अन्य डेटा';
+  String get dwgOtherData =>
+      'दूसरे प्रोग्राम का सेव किया गया डेटा जो DartCAD नहीं दिखाता';
+
+  @override
+  String get dwgCopyTitle => 'DWG कॉपी सेव करें?';
+
+  @override
+  String get dwgNearestColor =>
+      '255 मानक रंगों में से सबसे नज़दीकी रंग में बदले गए रंग';
+
+  @override
+  String get dwgRenamed => 'बदले गए नाम';
+
+  @override
+  String get dwgViewportLayers => 'व्यूपोर्ट की लेयर सेटिंग';
+
+  @override
+  String get dwgSolidEdges => '3D ठोस जिनके सिर्फ़ किनारे सेव होंगे';
+
+  @override
+  String get dwgSolidFaces => '3D ठोस के फलक';
 }

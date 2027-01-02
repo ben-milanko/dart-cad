@@ -4793,7 +4793,7 @@ abstract class AppLocalizations {
   /// DWG warning for transparency that cannot be preserved.
   ///
   /// In en, this message translates to:
-  /// **'Transparency'**
+  /// **'Objects and layers that lose transparency'**
   String get dwgTransparency;
 
   /// DWG warning for omitted clipping boundaries.
@@ -4817,8 +4817,44 @@ abstract class AppLocalizations {
   /// Data from another program or an unknown object in a DWG.
   ///
   /// In en, this message translates to:
-  /// **'Other data'**
+  /// **'Data stored by other programs that DartCAD doesn\'t show'**
   String get dwgOtherData;
+
+  /// Title of the DWG copy confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a DWG copy?'**
+  String get dwgCopyTitle;
+
+  /// DWG copy warning. Followed by a count of affected items.
+  ///
+  /// In en, this message translates to:
+  /// **'Colors changed to the nearest of 255 standard colors'**
+  String get dwgNearestColor;
+
+  /// DWG copy warning. Followed by a count of affected items.
+  ///
+  /// In en, this message translates to:
+  /// **'Renamed items'**
+  String get dwgRenamed;
+
+  /// DWG copy warning. Followed by a count of affected items.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewport layer settings'**
+  String get dwgViewportLayers;
+
+  /// DWG copy warning. Followed by a count of affected items.
+  ///
+  /// In en, this message translates to:
+  /// **'3D solids kept as edges only'**
+  String get dwgSolidEdges;
+
+  /// DWG copy warning. Followed by a count of affected items.
+  ///
+  /// In en, this message translates to:
+  /// **'Faces of 3D solids'**
+  String get dwgSolidFaces;
 }
 
 class _AppLocalizationsDelegate

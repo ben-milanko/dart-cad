@@ -2768,7 +2768,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dwgInUse => 'Ce fichier est ouvert. Choisissez un autre nom.';
 
   @override
-  String get dwgTransparency => 'Transparence';
+  String get dwgTransparency =>
+      'Objets et calques qui perdent leur transparence';
 
   @override
   String get dwgClip => 'Limites de découpe';
@@ -2781,5 +2782,27 @@ class AppLocalizationsFr extends AppLocalizations {
       'La copie ne contiendra pas toutes les modifications de la pièce.';
 
   @override
-  String get dwgOtherData => 'Autres données';
+  String get dwgOtherData =>
+      'Données enregistrées par d’autres logiciels que DartCAD n’affiche pas';
+
+  @override
+  String get dwgCopyTitle => 'Enregistrer une copie DWG ?';
+
+  @override
+  String get dwgNearestColor =>
+      'Couleurs remplacées par la plus proche des 255 couleurs standard';
+
+  @override
+  String get dwgRenamed => 'Éléments renommés';
+
+  @override
+  String get dwgViewportLayers =>
+      'Paramètres des calques de la fenêtre de présentation';
+
+  @override
+  String get dwgSolidEdges =>
+      'Solides 3D dont seules les arêtes sont conservées';
+
+  @override
+  String get dwgSolidFaces => 'Faces des solides 3D';
 }

@@ -2742,7 +2742,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get dwgInUse => 'File ini terbuka. Pilih nama lain.';
 
   @override
-  String get dwgTransparency => 'Transparansi';
+  String get dwgTransparency =>
+      'Objek dan lapisan yang kehilangan transparansi';
 
   @override
   String get dwgClip => 'Batas pemotongan';
@@ -2755,5 +2756,25 @@ class AppLocalizationsId extends AppLocalizations {
       'Salinan tidak akan memuat semua perubahan komponen.';
 
   @override
-  String get dwgOtherData => 'Data lain';
+  String get dwgOtherData =>
+      'Data dari program lain yang tidak ditampilkan DartCAD';
+
+  @override
+  String get dwgCopyTitle => 'Simpan salinan DWG?';
+
+  @override
+  String get dwgNearestColor =>
+      'Warna yang diubah ke warna terdekat dari 255 warna standar';
+
+  @override
+  String get dwgRenamed => 'Item yang diganti namanya';
+
+  @override
+  String get dwgViewportLayers => 'Pengaturan lapisan viewport';
+
+  @override
+  String get dwgSolidEdges => 'Objek padat 3D yang hanya disimpan rusuknya';
+
+  @override
+  String get dwgSolidFaces => 'Sisi objek padat 3D';
 }

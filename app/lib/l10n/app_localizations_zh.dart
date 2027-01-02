@@ -2678,7 +2678,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dwgInUse => '此文件已打开。请选择其他名称。';
 
   @override
-  String get dwgTransparency => '透明度';
+  String get dwgTransparency => '将失去透明度的对象和图层';
 
   @override
   String get dwgClip => '裁剪边界';
@@ -2690,7 +2690,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dwgPartEdits => '副本不会包含对零件的所有更改。';
 
   @override
-  String get dwgOtherData => '其他数据';
+  String get dwgOtherData => '其他程序保存但 DartCAD 不显示的数据';
+
+  @override
+  String get dwgCopyTitle => '保存 DWG 副本？';
+
+  @override
+  String get dwgNearestColor => '改为 255 种标准色中最接近的颜色';
+
+  @override
+  String get dwgRenamed => '重命名的项目';
+
+  @override
+  String get dwgViewportLayers => '视口图层设置';
+
+  @override
+  String get dwgSolidEdges => '仅保留边的三维实体';
+
+  @override
+  String get dwgSolidFaces => '三维实体的面';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5363,7 +5381,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get dwgInUse => '此檔案已開啟。請選擇其他名稱。';
 
   @override
-  String get dwgTransparency => '透明度';
+  String get dwgTransparency => '將失去透明度的物件和圖層';
 
   @override
   String get dwgClip => '裁剪邊界';
@@ -5375,5 +5393,23 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get dwgPartEdits => '副本不會包含零件的所有變更。';
 
   @override
-  String get dwgOtherData => '其他資料';
+  String get dwgOtherData => '其他程式儲存但 DartCAD 未顯示的資料';
+
+  @override
+  String get dwgCopyTitle => '儲存 DWG 副本？';
+
+  @override
+  String get dwgNearestColor => '改為 255 種標準色中最接近的顏色';
+
+  @override
+  String get dwgRenamed => '重新命名的項目';
+
+  @override
+  String get dwgViewportLayers => '視埠圖層設定';
+
+  @override
+  String get dwgSolidEdges => '僅保留邊的 3D 實體';
+
+  @override
+  String get dwgSolidFaces => '3D 實體的面';
 }

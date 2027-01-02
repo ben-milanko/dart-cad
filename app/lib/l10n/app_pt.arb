@@ -776,9 +776,15 @@
   "saveAsDwg": "Salvar como DWG…",
   "dwgCheckFile": "Salvar como DWG é um recurso novo. Confira a cópia no programa CAD de destino antes de usá-la.",
   "dwgInUse": "Este arquivo está aberto. Escolha outro nome.",
-  "dwgTransparency": "Transparência",
+  "dwgTransparency": "Objetos e camadas que perdem a transparência",
   "dwgClip": "Limites de recorte",
   "dwgLinks": "Vínculos entre objetos",
   "dwgPartEdits": "A cópia não incluirá todas as alterações da peça.",
-  "dwgOtherData": "Outros dados"
+  "dwgOtherData": "Dados salvos por outros programas que o DartCAD não mostra",
+  "dwgCopyTitle": "Salvar uma cópia DWG?",
+  "dwgNearestColor": "Cores alteradas para a mais próxima entre as 255 cores padrão",
+  "dwgRenamed": "Itens renomeados",
+  "dwgViewportLayers": "Configurações de camada da janela de visualização",
+  "dwgSolidEdges": "Sólidos 3D dos quais só as arestas são salvas",
+  "dwgSolidFaces": "Faces de sólidos 3D"
 }

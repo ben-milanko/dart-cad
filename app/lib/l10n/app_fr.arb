@@ -776,9 +776,15 @@
   "saveAsDwg": "Enregistrer en DWG…",
   "dwgCheckFile": "L’enregistrement au format DWG est nouveau. Vérifiez la copie dans le logiciel de CAO prévu avant de l’utiliser.",
   "dwgInUse": "Ce fichier est ouvert. Choisissez un autre nom.",
-  "dwgTransparency": "Transparence",
+  "dwgTransparency": "Objets et calques qui perdent leur transparence",
   "dwgClip": "Limites de découpe",
   "dwgLinks": "Liens entre objets",
   "dwgPartEdits": "La copie ne contiendra pas toutes les modifications de la pièce.",
-  "dwgOtherData": "Autres données"
+  "dwgOtherData": "Données enregistrées par d’autres logiciels que DartCAD n’affiche pas",
+  "dwgCopyTitle": "Enregistrer une copie DWG ?",
+  "dwgNearestColor": "Couleurs remplacées par la plus proche des 255 couleurs standard",
+  "dwgRenamed": "Éléments renommés",
+  "dwgViewportLayers": "Paramètres des calques de la fenêtre de présentation",
+  "dwgSolidEdges": "Solides 3D dont seules les arêtes sont conservées",
+  "dwgSolidFaces": "Faces des solides 3D"
 }

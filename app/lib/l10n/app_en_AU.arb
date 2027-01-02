@@ -776,9 +776,15 @@
   "saveAsDwg": "Save as DWG…",
   "dwgCheckFile": "Saving as DWG is new. Check the copy in the CAD program you plan to use before you rely on it.",
   "dwgInUse": "This file is open. Choose another name.",
-  "dwgTransparency": "Transparency",
+  "dwgTransparency": "Objects and layers that lose transparency",
   "dwgClip": "Clip boundaries",
   "dwgLinks": "Links between objects",
   "dwgPartEdits": "The copy will not include all part edits.",
-  "dwgOtherData": "Other data"
+  "dwgOtherData": "Data stored by other programs that DartCAD doesn't show",
+  "dwgCopyTitle": "Save a DWG copy?",
+  "dwgNearestColor": "Colours changed to the nearest of 255 standard colours",
+  "dwgRenamed": "Renamed items",
+  "dwgViewportLayers": "Viewport layer settings",
+  "dwgSolidEdges": "3D solids kept as edges only",
+  "dwgSolidFaces": "Faces of 3D solids"
 }

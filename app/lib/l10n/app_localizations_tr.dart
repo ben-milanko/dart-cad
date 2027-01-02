@@ -2750,7 +2750,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dwgInUse => 'Bu dosya açık. Başka bir ad seçin.';
 
   @override
-  String get dwgTransparency => 'Saydamlık';
+  String get dwgTransparency => 'Saydamlığını kaybeden nesneler ve katmanlar';
 
   @override
   String get dwgClip => 'Kırpma sınırları';
@@ -2762,5 +2762,25 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dwgPartEdits => 'Kopya, parçadaki tüm değişiklikleri içermeyecek.';
 
   @override
-  String get dwgOtherData => 'Diğer veriler';
+  String get dwgOtherData =>
+      'Diğer programların kaydettiği ve DartCAD’in göstermediği veriler';
+
+  @override
+  String get dwgCopyTitle => 'DWG kopyası kaydedilsin mi?';
+
+  @override
+  String get dwgNearestColor =>
+      '255 standart renkten en yakınıyla değiştirilen renkler';
+
+  @override
+  String get dwgRenamed => 'Yeniden adlandırılan öğeler';
+
+  @override
+  String get dwgViewportLayers => 'Görünüm penceresinin katman ayarları';
+
+  @override
+  String get dwgSolidEdges => 'Yalnızca kenarları kaydedilen 3B katılar';
+
+  @override
+  String get dwgSolidFaces => '3B katıların yüzleri';
 }

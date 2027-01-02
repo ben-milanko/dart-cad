@@ -2746,7 +2746,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dwgInUse => 'This file is open. Choose another name.';
 
   @override
-  String get dwgTransparency => 'Transparency';
+  String get dwgTransparency => 'Objects and layers that lose transparency';
 
   @override
   String get dwgClip => 'Clip boundaries';
@@ -2758,7 +2758,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dwgPartEdits => 'The copy will not include all part edits.';
 
   @override
-  String get dwgOtherData => 'Other data';
+  String get dwgOtherData =>
+      'Data stored by other programs that DartCAD doesn\'t show';
+
+  @override
+  String get dwgCopyTitle => 'Save a DWG copy?';
+
+  @override
+  String get dwgNearestColor =>
+      'Colors changed to the nearest of 255 standard colors';
+
+  @override
+  String get dwgRenamed => 'Renamed items';
+
+  @override
+  String get dwgViewportLayers => 'Viewport layer settings';
+
+  @override
+  String get dwgSolidEdges => '3D solids kept as edges only';
+
+  @override
+  String get dwgSolidFaces => 'Faces of 3D solids';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -5499,7 +5519,7 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get dwgInUse => 'This file is open. Choose another name.';
 
   @override
-  String get dwgTransparency => 'Transparency';
+  String get dwgTransparency => 'Objects and layers that lose transparency';
 
   @override
   String get dwgClip => 'Clip boundaries';
@@ -5511,7 +5531,27 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get dwgPartEdits => 'The copy will not include all part edits.';
 
   @override
-  String get dwgOtherData => 'Other data';
+  String get dwgOtherData =>
+      'Data stored by other programs that DartCAD doesn\'t show';
+
+  @override
+  String get dwgCopyTitle => 'Save a DWG copy?';
+
+  @override
+  String get dwgNearestColor =>
+      'Colours changed to the nearest of 255 standard colours';
+
+  @override
+  String get dwgRenamed => 'Renamed items';
+
+  @override
+  String get dwgViewportLayers => 'Viewport layer settings';
+
+  @override
+  String get dwgSolidEdges => '3D solids kept as edges only';
+
+  @override
+  String get dwgSolidFaces => 'Faces of 3D solids';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -8252,7 +8292,7 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get dwgInUse => 'This file is open. Choose another name.';
 
   @override
-  String get dwgTransparency => 'Transparency';
+  String get dwgTransparency => 'Objects and layers that lose transparency';
 
   @override
   String get dwgClip => 'Clip boundaries';
@@ -8264,5 +8304,25 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get dwgPartEdits => 'The copy will not include all part edits.';
 
   @override
-  String get dwgOtherData => 'Other data';
+  String get dwgOtherData =>
+      'Data stored by other programs that DartCAD doesn\'t show';
+
+  @override
+  String get dwgCopyTitle => 'Save a DWG copy?';
+
+  @override
+  String get dwgNearestColor =>
+      'Colours changed to the nearest of 255 standard colours';
+
+  @override
+  String get dwgRenamed => 'Renamed items';
+
+  @override
+  String get dwgViewportLayers => 'Viewport layer settings';
+
+  @override
+  String get dwgSolidEdges => '3D solids kept as edges only';
+
+  @override
+  String get dwgSolidFaces => 'Faces of 3D solids';
 }

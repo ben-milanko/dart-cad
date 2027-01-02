@@ -2688,7 +2688,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dwgInUse => 'このファイルは開いています。別の名前を選んでください。';
 
   @override
-  String get dwgTransparency => '透明度';
+  String get dwgTransparency => '透明度が失われるオブジェクトと画層';
 
   @override
   String get dwgClip => 'クリップ境界';
@@ -2700,5 +2700,23 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dwgPartEdits => '部品の変更の一部はコピーに含まれません。';
 
   @override
-  String get dwgOtherData => 'その他のデータ';
+  String get dwgOtherData => '他のプログラムが保存したデータのうち DartCAD で表示されないもの';
+
+  @override
+  String get dwgCopyTitle => 'DWG のコピーを保存しますか？';
+
+  @override
+  String get dwgNearestColor => '標準の 255 色のうち最も近い色に変更される色';
+
+  @override
+  String get dwgRenamed => '名前が変わる項目';
+
+  @override
+  String get dwgViewportLayers => 'ビューポートの画層設定';
+
+  @override
+  String get dwgSolidEdges => 'エッジのみが保存される 3D ソリッド';
+
+  @override
+  String get dwgSolidFaces => '3D ソリッドの面';
 }

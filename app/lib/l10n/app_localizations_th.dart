@@ -2714,7 +2714,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get dwgInUse => 'ไฟล์นี้เปิดอยู่ โปรดเลือกชื่ออื่น';
 
   @override
-  String get dwgTransparency => 'ความโปร่งใส';
+  String get dwgTransparency => 'วัตถุและเลเยอร์ที่จะสูญเสียความโปร่งใส';
 
   @override
   String get dwgClip => 'ขอบเขตการตัด';
@@ -2726,5 +2726,24 @@ class AppLocalizationsTh extends AppLocalizations {
   String get dwgPartEdits => 'สำเนาจะไม่รวมการแก้ไขชิ้นส่วนทั้งหมด';
 
   @override
-  String get dwgOtherData => 'ข้อมูลอื่น';
+  String get dwgOtherData => 'ข้อมูลที่โปรแกรมอื่นบันทึกไว้และ DartCAD ไม่แสดง';
+
+  @override
+  String get dwgCopyTitle => 'บันทึกสำเนา DWG ไหม';
+
+  @override
+  String get dwgNearestColor =>
+      'สีที่จะเปลี่ยนเป็นสีที่ใกล้ที่สุดจาก 255 สีมาตรฐาน';
+
+  @override
+  String get dwgRenamed => 'รายการที่เปลี่ยนชื่อ';
+
+  @override
+  String get dwgViewportLayers => 'การตั้งค่าเลเยอร์ของวิวพอร์ต';
+
+  @override
+  String get dwgSolidEdges => 'วัตถุตัน 3 มิติที่เก็บเฉพาะขอบ';
+
+  @override
+  String get dwgSolidFaces => 'ผิวหน้าของวัตถุตัน 3 มิติ';
 }

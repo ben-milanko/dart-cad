@@ -3556,7 +3556,7 @@
   "@dwgInUse": {
     "description": "Shown if the chosen DWG path belongs to an open drawing."
   },
-  "dwgTransparency": "Transparency",
+  "dwgTransparency": "Objects and layers that lose transparency",
   "@dwgTransparency": {
     "description": "DWG warning for transparency that cannot be preserved."
   },
@@ -3572,8 +3572,32 @@
   "@dwgPartEdits": {
     "description": "DWG warning about edits still in the part editor."
   },
-  "dwgOtherData": "Other data",
+  "dwgOtherData": "Data stored by other programs that DartCAD doesn't show",
   "@dwgOtherData": {
     "description": "Data from another program or an unknown object in a DWG."
+  },
+  "dwgCopyTitle": "Save a DWG copy?",
+  "@dwgCopyTitle": {
+    "description": "Title of the DWG copy confirmation."
+  },
+  "dwgNearestColor": "Colors changed to the nearest of 255 standard colors",
+  "@dwgNearestColor": {
+    "description": "DWG copy warning. Followed by a count of affected items."
+  },
+  "dwgRenamed": "Renamed items",
+  "@dwgRenamed": {
+    "description": "DWG copy warning. Followed by a count of affected items."
+  },
+  "dwgViewportLayers": "Viewport layer settings",
+  "@dwgViewportLayers": {
+    "description": "DWG copy warning. Followed by a count of affected items."
+  },
+  "dwgSolidEdges": "3D solids kept as edges only",
+  "@dwgSolidEdges": {
+    "description": "DWG copy warning. Followed by a count of affected items."
+  },
+  "dwgSolidFaces": "Faces of 3D solids",
+  "@dwgSolidFaces": {
+    "description": "DWG copy warning. Followed by a count of affected items."
   }
 }

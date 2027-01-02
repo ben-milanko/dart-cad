@@ -776,9 +776,15 @@
   "saveAsDwg": "Lưu dưới dạng DWG…",
   "dwgCheckFile": "Lưu dưới dạng DWG là tính năng mới. Hãy kiểm tra bản sao trong chương trình CAD đích trước khi sử dụng.",
   "dwgInUse": "Tệp này đang mở. Hãy chọn tên khác.",
-  "dwgTransparency": "Độ trong suốt",
+  "dwgTransparency": "Đối tượng và lớp sẽ mất độ trong suốt",
   "dwgClip": "Đường bao cắt",
   "dwgLinks": "Liên kết giữa các đối tượng",
   "dwgPartEdits": "Bản sao sẽ không chứa tất cả thay đổi của chi tiết.",
-  "dwgOtherData": "Dữ liệu khác"
+  "dwgOtherData": "Dữ liệu do chương trình khác lưu mà DartCAD không hiển thị",
+  "dwgCopyTitle": "Lưu bản sao DWG?",
+  "dwgNearestColor": "Màu được đổi thành màu gần nhất trong 255 màu chuẩn",
+  "dwgRenamed": "Mục được đổi tên",
+  "dwgViewportLayers": "Thiết lập lớp của khung nhìn",
+  "dwgSolidEdges": "Khối 3D chỉ giữ lại các cạnh",
+  "dwgSolidFaces": "Các mặt của khối 3D"
 }
