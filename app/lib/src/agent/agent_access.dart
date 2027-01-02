@@ -49,12 +49,18 @@ abstract interface class AgentWindow {
 /// It is off until the person turns it on. It only listens on this computer
 /// and only to programs that send [key].
 class AgentAccess extends ChangeNotifier {
-  AgentAccess({this.port = 47823});
+  AgentAccess();
 
   static const _onKey = 'agentAccess', _secretKey = 'agentKey';
 
-  /// Tests bind port zero so they cannot use a running app's address.
-  final int port;
+  /// Always the same, because the agent's settings have it.
+  static const port = 47823;
+
+  int _listenPort = port;
+
+  /// A widget test must never compete with an open copy of the app.
+  @visibleForTesting
+  void useFreePort() => _listenPort = 0;
 
   static bool get isSupported => server.isSupported;
 
@@ -139,7 +145,7 @@ class AgentAccess extends ChangeNotifier {
     if (key.isEmpty) _newKey();
     try {
       final started = await server.AgentServer.start(
-        port: port,
+        port: _listenPort,
         isKey: (sent) => key.isNotEmpty && _same(sent, key),
         tools: tools.all,
       );

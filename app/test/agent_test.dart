@@ -38,7 +38,7 @@ class _Agent {
     Preferences? preferences,
   }) async {
     setWindow(t, const Size(1400, 900));
-    final shared = SharedTools(agents: AgentAccess(port: 0));
+    final shared = SharedTools()..agents.useFreePort();
     await t.pumpWidget(
       DartCadApp(
         recents: RecentFiles.memory(),
@@ -750,7 +750,7 @@ void main() {
       );
       File(path).writeAsBytesSync(original);
       setWindow(t, const Size(1400, 900));
-      final shared = SharedTools(agents: AgentAccess(port: 0));
+      final shared = SharedTools()..agents.useFreePort();
       final preferences = Preferences.memory({'agentAccess': true});
       await t.pumpWidget(
         DartCadApp(

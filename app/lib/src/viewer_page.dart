@@ -137,8 +137,6 @@ enum _TabAction {
 
 /// What the pages of all windows share.
 class SharedTools extends ChangeNotifier {
-  SharedTools({AgentAccess? agents}) : agents = agents ?? AgentAccess();
-
   /// One, so that two saves of the same file can't mix.
   final saver = SafeSaver();
   final fonts = ShxFonts();
@@ -147,7 +145,7 @@ class SharedTools extends ChangeNotifier {
   late final systemFonts = SystemFonts(fonts);
 
   /// The way in for agents, one for all windows.
-  final AgentAccess agents;
+  final agents = AgentAccess();
 
   /// Entities copied with Cmd/Ctrl+C, pasted with Cmd/Ctrl+V.
   final clipboard = ValueNotifier<CadClipboard?>(null);
