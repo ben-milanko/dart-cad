@@ -1,0 +1,46 @@
+name: Publish one package
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Full app version
+        required: true
+        type: string
+      parent:
+        description: Active release run
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+
+jobs:
+  publish:
+    if: github.repository == 'ben-milanko/dart-cad' && github.ref_type == 'tag' && github.actor == 'github-actions[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - id: check
+        env:
+          PARENT: ${{ inputs.parent }}
+          REQUEST: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tool/release/delivery.py worker
+      - if: steps.check.outputs.package != ''
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        with:
+          channel: stable
+          flutter-version-file: .fvmrc
+      - if: steps.check.outputs.package != ''
+        run: flutter pub get --enforce-lockfile
+      # Mint OIDC immediately before the publish. Use the workspace's Dart SDK.
+      - if: steps.check.outputs.package != ''
+        uses: dart-lang/setup-dart@4e89217e2f20de66c2609f0d7699e92905b3905b
+      - if: steps.check.outputs.package != ''
+        working-directory: packages/${{ steps.check.outputs.package }}
+        run: '"$FLUTTER_ROOT/bin/dart" pub publish --force'

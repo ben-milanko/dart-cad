@@ -1,0 +1,462 @@
+name: DartCAD release
+run-name: DartCAD ${{ inputs.mode }} ${{ inputs.version }} (${{ inputs.targets }})
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Full version from app/pubspec.yaml including +build
+        required: true
+        type: string
+      mode:
+        description: Rehearse access, build only, or publish
+        type: choice
+        options: [rehearsal, build, release]
+        default: rehearsal
+        required: true
+      targets:
+        description: all or a comma-separated subset of ios,macos,play,microsoft,snap,github,pub,app,site
+        type: string
+        default: all
+        required: true
+
+permissions:
+  contents: read
+concurrency:
+  group: dartcad-production
+  cancel-in-progress: false
+env:
+  REQUEST: ${{ inputs.version }}
+  MODE: ${{ inputs.mode }}
+
+jobs:
+  guard:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'ben-milanko/dart-cad'
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      ios: ${{ steps.plan.outputs.ios }}
+      macos: ${{ steps.plan.outputs.macos }}
+      play: ${{ steps.plan.outputs.play }}
+      microsoft: ${{ steps.plan.outputs.microsoft }}
+      snap: ${{ steps.plan.outputs.snap }}
+      github: ${{ steps.plan.outputs.github }}
+      pub: ${{ steps.plan.outputs.pub }}
+      app: ${{ steps.plan.outputs.app }}
+      site: ${{ steps.plan.outputs.site }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - id: plan
+        env:
+          TARGETS: ${{ inputs.targets }}
+        run: python3 tool/release/guard.py
+      - run: python3 tool/check_store_metadata.py
+      - if: steps.plan.outputs.github == 'true'
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -s "app/release-notes/$VERSION-github.md"
+          gh api "repos/$GITHUB_REPOSITORY/releases" --silent
+      - if: steps.plan.outputs.pub == 'true'
+        run: python3 tool/release/delivery.py probe
+
+  windows:
+    needs: guard
+    if: needs.guard.outputs.github == 'true' && inputs.mode != 'rehearsal'
+    uses: ./.github/workflows/windows.yml
+    with:
+      attach: ${{ inputs.mode == 'release' }}
+
+  linux:
+    needs: guard
+    if: needs.guard.outputs.github == 'true' && inputs.mode != 'rehearsal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        with:
+          channel: stable
+          flutter-version-file: .fvmrc
+      - run: flutter pub get --enforce-lockfile
+      - run: bash tool/release/linux.sh github
+        env:
+          VERSION: ${{ needs.guard.outputs.version }}
+      - if: inputs.mode == 'release'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: linux
+          if-no-files-found: error
+          path: |
+            app/build/DartCAD-*.flatpak
+            app/build/DartCAD-*.tar.gz
+
+  mac_zip:
+    needs: guard
+    if: needs.guard.outputs.github == 'true'
+    runs-on: macos-15
+    environment: storeflight-production
+    timeout-minutes: 120
+    env:
+      VERSION: ${{ needs.guard.outputs.version }}
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - if: inputs.mode != 'rehearsal'
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        with:
+          channel: stable
+          flutter-version-file: .fvmrc
+      - if: inputs.mode != 'rehearsal'
+        run: flutter pub get --enforce-lockfile
+      - uses: apple-actions/import-codesign-certs@288b8ec97b82c66b6f2a6baaf7acc8dfbcbe331c
+        with:
+          p12-file-base64: ${{ secrets.DEVELOPER_ID_P12_BASE64 }}
+          p12-password: ${{ secrets.DEVELOPER_ID_PASSWORD }}
+      - run: security find-identity -v -p codesigning | grep -q 'Developer ID Application:'
+      - if: inputs.mode != 'rehearsal'
+        run: bash tool/release/apple.sh macos developer
+      - if: inputs.mode != 'build'
+        env:
+          ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+        run: bash tool/release/notary.sh
+      - if: inputs.mode == 'release'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: mac
+          path: dist/DartCAD-*-macOS.zip
+          if-no-files-found: error
+
+  publish:
+    needs: [guard, windows, linux, mac_zip]
+    if: >-
+      !cancelled() && needs.guard.result == 'success' && inputs.mode == 'release' &&
+      ((needs.guard.outputs.github == 'true' && needs.windows.result == 'success' &&
+        needs.linux.result == 'success' && needs.mac_zip.result == 'success') ||
+       (needs.guard.outputs.github == 'false' && needs.guard.outputs.pub == 'true'))
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - if: needs.guard.outputs.github == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          path: dist
+          merge-multiple: true
+      - if: needs.guard.outputs.github == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.guard.outputs.version }}
+        run: python3 tool/release/delivery.py github
+      - if: needs.guard.outputs.pub == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tool/release/delivery.py tags
+
+  packages:
+    needs: [guard, publish]
+    if: needs.guard.outputs.pub == 'true' && inputs.mode == 'release'
+    permissions:
+      contents: read
+      actions: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tool/release/delivery.py dispatch
+
+  web:
+    needs: [guard, publish]
+    if: >-
+      !cancelled() && needs.guard.result == 'success' &&
+      (needs.guard.outputs.app == 'true' || needs.guard.outputs.site == 'true') &&
+      (inputs.mode != 'release' || needs.guard.outputs.github == 'false' || needs.publish.result == 'success')
+    runs-on: ubuntu-24.04
+    environment: storeflight-production
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - if: needs.guard.outputs.site == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.guard.outputs.version }}
+        run: |
+          python3 tool/site/seo.py
+          python3 tool/release/delivery.py site
+      - if: needs.guard.outputs.app == 'true' && inputs.mode != 'rehearsal'
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        with:
+          channel: stable
+          flutter-version-file: .fvmrc
+      - if: needs.guard.outputs.app == 'true' && inputs.mode != 'rehearsal'
+        run: |
+          flutter pub get --enforce-lockfile
+          cd app
+          flutter build web --release --no-web-resources-cdn
+      - if: inputs.mode != 'build'
+        run: npm install --global firebase-tools@16.0.1
+      - if: needs.guard.outputs.app == 'true' && inputs.mode != 'build'
+        env:
+          FIREBASE_HOSTING_JSON: ${{ secrets.FIREBASE_HOSTING_JSON }}
+        run: bash tool/release/web.sh app
+      - if: needs.guard.outputs.site == 'true' && inputs.mode != 'build'
+        env:
+          FIREBASE_HOSTING_JSON: ${{ secrets.FIREBASE_HOSTING_JSON }}
+        run: bash tool/release/web.sh site
+
+  # Generated Storeflight jobs. See tool/release/generate.py.
+  # storeflight.yaml SHA256 16149eea8aeea7643cf2f8b3fad3d5fd661a465c6aead6b1b1e4102aae10351b
+  apple_ios:
+    name: Apple iOS
+    needs: guard
+    if: needs.guard.outputs.ios == 'true'
+    runs-on: macos-15
+    environment: storeflight-production
+    timeout-minutes: 150
+    env:
+      VERSION: ${{ needs.guard.outputs.version }}
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+    - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+      with:
+        channel: stable
+        flutter-version-file: .fvmrc
+    - if: inputs.mode != 'rehearsal'
+      run: flutter pub get --enforce-lockfile
+    - uses: apple-actions/import-codesign-certs@288b8ec97b82c66b6f2a6baaf7acc8dfbcbe331c
+      with:
+        p12-file-base64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
+        p12-password: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+    - run: python3 tool/release/apple.py configure ios
+      env:
+        PROFILE: ${{ secrets.IOS_PROFILE_BASE64 }}
+    - if: inputs.mode != 'rehearsal'
+      run: bash tool/release/apple.sh ios store
+    - if: inputs.mode != 'build'
+      uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+      with:
+        python-version: '3.12'
+    - if: inputs.mode != 'build'
+      run: python -m pip install cryptography==46.0.3
+    - if: inputs.mode != 'build'
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: ben-milanko/storeflight
+        ref: e3a3734fe778149cd88218af73385f12902b6ef5
+        ssh-key: ${{ secrets.STOREFLIGHT_DEPLOY_KEY }}
+        path: .storeflight-cli
+        persist-credentials: false
+    - if: inputs.mode != 'build'
+      working-directory: .storeflight-cli
+      run: dart pub get --enforce-lockfile
+    - if: inputs.mode != 'build'
+      run: python tool/release/store.py apple ios
+      env:
+        ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+        ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+        ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+  apple_macos:
+    name: Apple macOS
+    needs: guard
+    if: needs.guard.outputs.macos == 'true'
+    runs-on: macos-15
+    environment: storeflight-production
+    timeout-minutes: 150
+    env:
+      VERSION: ${{ needs.guard.outputs.version }}
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+    - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+      with:
+        channel: stable
+        flutter-version-file: .fvmrc
+    - if: inputs.mode != 'rehearsal'
+      run: flutter pub get --enforce-lockfile
+    - uses: apple-actions/import-codesign-certs@288b8ec97b82c66b6f2a6baaf7acc8dfbcbe331c
+      with:
+        p12-file-base64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
+        p12-password: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+    - run: python3 tool/release/apple.py configure macos
+      env:
+        PROFILE: ${{ secrets.MAC_PROFILE_BASE64 }}
+    - if: inputs.mode != 'rehearsal'
+      run: bash tool/release/apple.sh macos store
+    - if: inputs.mode != 'build'
+      uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+      with:
+        python-version: '3.12'
+    - if: inputs.mode != 'build'
+      run: python -m pip install cryptography==46.0.3
+    - if: inputs.mode != 'build'
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: ben-milanko/storeflight
+        ref: e3a3734fe778149cd88218af73385f12902b6ef5
+        ssh-key: ${{ secrets.STOREFLIGHT_DEPLOY_KEY }}
+        path: .storeflight-cli
+        persist-credentials: false
+    - if: inputs.mode != 'build'
+      working-directory: .storeflight-cli
+      run: dart pub get --enforce-lockfile
+    - if: inputs.mode != 'build'
+      run: python tool/release/store.py apple macos
+      env:
+        ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+        ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+        ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+  google_play:
+    name: Google Play
+    needs: guard
+    if: needs.guard.outputs.play == 'true'
+    runs-on: ubuntu-24.04
+    environment: storeflight-production
+    timeout-minutes: 150
+    env:
+      VERSION: ${{ needs.guard.outputs.version }}
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+    - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+      with:
+        channel: stable
+        flutter-version-file: .fvmrc
+    - if: inputs.mode != 'rehearsal'
+      run: flutter pub get --enforce-lockfile
+    - if: inputs.mode != 'rehearsal'
+      run: bash tool/release/android.sh
+      env:
+        ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        ANDROID_KEY_PROPERTIES: ${{ secrets.ANDROID_KEY_PROPERTIES }}
+        UPLOAD_SHA256: ${{ vars.ANDROID_UPLOAD_SHA256 }}
+    - if: inputs.mode != 'build'
+      uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+      with:
+        python-version: '3.12'
+    - if: inputs.mode != 'build'
+      run: python -m pip install cryptography==46.0.3
+    - if: inputs.mode != 'build'
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: ben-milanko/storeflight
+        ref: e3a3734fe778149cd88218af73385f12902b6ef5
+        ssh-key: ${{ secrets.STOREFLIGHT_DEPLOY_KEY }}
+        path: .storeflight-cli
+        persist-credentials: false
+    - if: inputs.mode != 'build'
+      working-directory: .storeflight-cli
+      run: dart pub get --enforce-lockfile
+    - if: inputs.mode != 'build'
+      run: python tool/release/store.py google_play android
+      env:
+        PLAY_STORE_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
+  microsoft_store:
+    name: Microsoft Store
+    needs: guard
+    if: needs.guard.outputs.microsoft == 'true'
+    runs-on: windows-2025
+    environment: storeflight-production
+    timeout-minutes: 150
+    env:
+      VERSION: ${{ needs.guard.outputs.version }}
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+    - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+      with:
+        channel: stable
+        flutter-version-file: .fvmrc
+    - if: inputs.mode != 'rehearsal'
+      run: flutter pub get --enforce-lockfile
+    - if: inputs.mode != 'rehearsal'
+      run: ./tool/release/msix.ps1
+    - if: inputs.mode != 'build'
+      uses: microsoft/microsoft-store-apppublisher@cc9910a8d59f2eb55cbb83df0a3800cf3b5300e0
+      with:
+        version: v0.4.5
+    - if: inputs.mode != 'build'
+      uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+      with:
+        python-version: '3.12'
+    - if: inputs.mode != 'build'
+      run: python -m pip install cryptography==46.0.3
+    - if: inputs.mode != 'build'
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: ben-milanko/storeflight
+        ref: e3a3734fe778149cd88218af73385f12902b6ef5
+        ssh-key: ${{ secrets.STOREFLIGHT_DEPLOY_KEY }}
+        path: .storeflight-cli
+        persist-credentials: false
+    - if: inputs.mode != 'build'
+      working-directory: .storeflight-cli
+      run: dart pub get --enforce-lockfile
+    - if: inputs.mode != 'build'
+      run: python tool/release/store.py microsoft_store windows
+      env:
+        MSSTORE_TENANT_ID: ${{ secrets.MSSTORE_TENANT_ID }}
+        MSSTORE_SELLER_ID: ${{ secrets.MSSTORE_SELLER_ID }}
+        MSSTORE_CLIENT_ID: ${{ secrets.MSSTORE_CLIENT_ID }}
+        MSSTORE_CERTIFICATE_BASE64: ${{ secrets.MSSTORE_CERTIFICATE_BASE64 }}
+        MSSTORE_CERTIFICATE_PASSWORD: ${{ secrets.MSSTORE_CERTIFICATE_PASSWORD }}
+  snap:
+    name: Snap Store
+    needs: guard
+    if: needs.guard.outputs.snap == 'true'
+    runs-on: ubuntu-24.04
+    environment: storeflight-production
+    timeout-minutes: 150
+    env:
+      VERSION: ${{ needs.guard.outputs.version }}
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+    - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+      with:
+        channel: stable
+        flutter-version-file: .fvmrc
+    - if: inputs.mode != 'rehearsal'
+      run: flutter pub get --enforce-lockfile
+    - run: sudo snap install snapcraft --classic
+    - if: inputs.mode != 'rehearsal'
+      run: bash tool/release/linux.sh snap
+    - if: inputs.mode != 'build'
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: ben-milanko/storeflight
+        ref: e3a3734fe778149cd88218af73385f12902b6ef5
+        ssh-key: ${{ secrets.STOREFLIGHT_DEPLOY_KEY }}
+        path: .storeflight-cli
+        persist-credentials: false
+    - if: inputs.mode != 'build'
+      working-directory: .storeflight-cli
+      run: dart pub get --enforce-lockfile
+    - if: inputs.mode != 'build'
+      run: python tool/release/store.py snap snap
+      env:
+        SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}

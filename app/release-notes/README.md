@@ -29,19 +29,10 @@ file) and `../fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt`
 
 ## Releasing on GitHub
 
-1. Set the version in `app/pubspec.yaml` and write `<version>-github.md`.
-2. Push a new tag matching that version. `.github/workflows/windows.yml`
-   builds the Windows installer, installs it, opens drawings in it, and makes a
-   draft release. Pictures of what it saw are with the run, as `pictures`.
-   The tag fails without `<version>-github.md`, and an existing tag can't be
-   used again.
-3. Add the Mac and Linux downloads to that draft, and replace its
-   `SHA256SUMS.txt` with one that lists every file.
-4. Look at the pictures and the draft, and publish it.
-5. Link the downloads on the website, the Windows installer too.
-
-0.1.2 is the first release with the Windows installer. `0.1.0-github.md` was
-written for it earlier and never published.
+Write `<version>-github.md` with the download names and update the links in
+`site/index.html`. Follow [the release instructions](../../doc/releasing.md).
+The manual workflow tests the installer and publishes the five downloads and
+their checksums. Pushing a tag does nothing.
 
 ## Releases
 

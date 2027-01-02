@@ -1,11 +1,13 @@
 name: Windows
 
 # Builds DartCAD for Windows and its installer, installs it and opens drawings
-# in it. A tag such as v0.1.0 also makes a draft release, for a person to look
-# at and publish.
+# in it.
 on:
-  push:
-    tags: ['v*']
+  workflow_call:
+    inputs:
+      attach:
+        type: boolean
+        required: true
   pull_request:
     paths:
       - .github/workflows/windows.yml
@@ -28,7 +30,9 @@ jobs:
       run:
         shell: pwsh
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
 
       # Third-party action, so pinned to a commit (v2.24.0).
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
@@ -81,38 +85,16 @@ jobs:
       - name: Install it and open drawings
         run: app/windows/installer/try.ps1 -Setup (Get-Item dist/*-setup.exe) -Pictures pictures
 
-      - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: ${{ !cancelled() && github.workflow == 'Windows' }}
         with:
           name: pictures
           path: pictures
           if-no-files-found: ignore
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: github.workflow == 'Windows' || inputs.attach
         with:
           name: windows
           path: dist
           if-no-files-found: error
-
-  release:
-    name: Draft release
-    if: ${{ github.ref_type == 'tag' }}
-    needs: installer
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
-        with:
-          name: windows
-          path: dist
-      - name: Make the draft
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          (cd dist && sha256sum * > SHA256SUMS.txt)
-          gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag \
-            --title "DartCAD ${GITHUB_REF_NAME#v}" \
-            --notes-file "app/release-notes/${GITHUB_REF_NAME#v}-github.md"
