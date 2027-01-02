@@ -50,6 +50,8 @@ class SetupTests(unittest.TestCase):
         self.assertNotIn('sentinel', repr(args))
         self.assertNotIn('env', kwargs)
         if args[:3] == ['gh', 'secret', 'list']:
+            self.assertEqual(args[3:], ['--repo', setup.REPO, '--env', setup.ENV,
+                                        '--json', 'name', '--jq', '.[].name'])
             return SimpleNamespace(stdout='\n'.join(self.remote).encode())
         if args[:3] == ['gh', 'secret', 'set']:
             self.assertEqual(args[4:], ['--repo', setup.REPO, '--env', setup.ENV])
@@ -96,6 +98,16 @@ class SetupTests(unittest.TestCase):
             setup.setup(False, setup.read_locations(self.locations))
         setup.yes.assert_called_once()
         self.assertEqual(self.sent, {'ASC_API_KEY_P8': b'file-sentinel', 'ASC_API_KEY_ID': b'keychain-sentinel'})
+
+    def test_skip_existing_only_uploads_missing_secrets(self):
+        self.remote = [name for name in setup.SECRETS if name != 'ASC_API_KEY_P8']
+        setup.yes.side_effect = [True]
+        with patch.object(sys, 'platform', 'darwin'), patch.object(sys.stdin, 'isatty', return_value=True), \
+                patch.object(sys, 'argv', ['setup', '--locations', str(self.locations), '--prompt', '--skip-existing']):
+            self.assertEqual(setup.main(), 0)
+        setup.yes.assert_called_once()
+        self.assertEqual(self.sent, {'ASC_API_KEY_P8': b'file-sentinel'})
+        self.assertFalse(any(call.args[0][0] == 'security' for call in subprocess.run.call_args_list))
 
     def test_replacements_require_individual_consent(self):
         self.remote = ['ASC_API_KEY_P8', 'ASC_API_KEY_ID']

@@ -45,7 +45,7 @@ Check the upload certificate SHA-256 in Play Console → App integrity and set A
     'ANDROID_KEY_PROPERTIES': 'Select the existing Gradle key.properties containing keyAlias, keyPassword and storePassword. CI supplies its own storeFile.',
     'MSSTORE_TENANT_ID': 'Entra → App registrations → the app linked to Partner Center → Overview → Directory (tenant) ID.',
     'MSSTORE_CLIENT_ID': 'Use Application (client) ID on that same Overview page. Check the Partner Center association and Manager (Windows) role.',
-    'MSSTORE_SELLER_ID': 'Partner Center → Account settings → Organization profile → Identifiers → Seller ID for Windows.',
+    'MSSTORE_SELLER_ID': 'Partner Center → Account settings → Legal info → Developer tab → Seller ID.',
     'MSSTORE_CERTIFICATE_BASE64': '''Use the password-protected PFX containing the private key for the registered certificate.
 If lost, register a new public certificate on the same Entra app registration under Certificates & secrets.
 Keep the new private key in a PFX and update its password here too.''',
@@ -234,7 +234,7 @@ def upload(name, source):
     return True
 
 
-def setup(check, locations=None, prompt=False):
+def setup(check, locations=None, prompt=False, skip_existing=False):
     exists, protected = protect(REPO, check)
     _, companion = protect(COMPANION, check)
     if not check and not protected:
@@ -242,11 +242,14 @@ def setup(check, locations=None, prompt=False):
     remote = set()
     if exists:
         remote = set(gh('secret', 'list', '--repo', REPO, '--env', ENV,
-                        '--limit', '100', '--json', 'name', '--jq', '.[].name').decode().splitlines())
+                        '--json', 'name', '--jq', '.[].name').decode().splitlines())
 
     batch = locations is not None
     sources = {}
     for name in SECRETS:
+        if skip_existing and name in remote:
+            print(name, 'already set on GitHub')
+            continue
         if batch:
             source = locate(locations.get(name))
             if prompt and not check and name in PLAIN and name not in locations and name not in remote:
@@ -288,6 +291,8 @@ def main():
     parser.add_argument('--check', action='store_true', help='inspect metadata without making changes')
     parser.add_argument('--locations', type=Path, metavar='FILE', help='private JSON object outside Git')
     parser.add_argument('--prompt', action='store_true', help='type omitted passwords and IDs during batch upload')
+    parser.add_argument('--skip-existing', action='store_true',
+                        help='skip secrets already set on GitHub without asking to replace them')
     args = parser.parse_args()
     if args.prompt and (args.check or not args.locations):
         parser.error('--prompt requires --locations and an upload')
@@ -295,7 +300,7 @@ def main():
         sys.exit('Run on macOS. Uploads and interactive checks require a terminal.')
     try:
         locations = read_locations(args.locations) if args.locations else None
-        return setup(args.check, locations, args.prompt)
+        return setup(args.check, locations, args.prompt, args.skip_existing)
     except InvalidLocations as error:
         sys.exit(str(error))
     except Exception as error:
