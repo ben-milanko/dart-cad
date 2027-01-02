@@ -16,13 +16,42 @@ The code's comments are the full account. This is what to look for.
 - `dwg_writer.dart` assigns handles and names before writing references.
   `dwg_entities.dart` prepares entity data, including linked children.
   `dwg_tables.dart` supplies controls, dictionaries, layouts, block records
-  and variables. `r2000_writer.dart` finishes checksums and the two headers.
+  and variables. `r2000_writer.dart` finishes the checksums, primary header,
+  auxiliary header and second header.
   Keep the reader's test containers separate. `dwg_verify.dart` compares
   a fresh read against the plan before returning bytes.
 - Run `tool/write_samples.dart OUT_DIR` in `packages/cad_dwg`. Compare
   `expected.json` with independent readers. Verbose `dwgread` can report
   the unused HANDSEED as unresolved. Check it equals the next free handle.
   `test/dwg_save_test.dart` also checks object links and section boundaries.
+- R2000 comparison against 24 files, using the ODA specification and
+  inspecting file data. All have six locators and a 123-byte auxiliary
+  header at byte 97. Three have maintenance byte 6, 512 bytes of padding
+  after the classes and the 53-byte free-space record. We use this layout.
+  The other 21 have maintenance byte 15, four padding bytes and a null
+  free-space locator. A new copy has one save and zero timestamps.
+  Its empty preview takes 37 bytes. A real thumbnail moves the next section.
+- Four trailing BS fields after Continuous are described as optional in
+  chapter 9. All 24 drawings have them. Their values vary. The writer uses
+  four -1 values as seen in one file. GDAL expects to read them before
+  the checksum. Compare the parsed end with the CRC position in tests.
+- The second header repeats the version and maintenance bytes, code page,
+  six section slots and 14 handles. As in the comparison files, slot 4
+  has no address there. The primary header locates the four-byte template
+  after the second header. It has an empty description and MEASUREMENT.
+  Handle values and encoded sizes vary with the drawing.
+- The class table declares LAYOUT, ACDBDICTIONARYWDFLT and ACDBPLACEHOLDER.
+  Layers point to the Normal placeholder in the plot style dictionary.
+  The root also has group, layout, multiline style and plot settings
+  dictionaries. Other programs can add classes, objects and dictionaries
+  for materials, colour books, visual styles, scales, history or private
+  data. Only write records for supported data. Never copy a class table
+  or object handles from another file.
+- A trial with attached and overlaid xrefs preserved both paths, INSERTs
+  and flags in DartCAD and `dwgread`. GDAL showed only the host geometry.
+  Keep references counted as omitted pending independent checks of both
+  modes, including an ACadSharp read.
+
 - nanoCAD's own object types start with `MCS`. They are drawn from the picture
   stored in each object (`cad_dwg/lib/src/proxy_graphics.dart`).
 - `CadBlock.surfaces` has a part's faces and is lazy; `hasSurfaces` is cheap.

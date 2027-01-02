@@ -10,7 +10,9 @@ done or tried.
   True colours and opacity change. Images, wipeouts, linked references,
   clipping, associations, scans and native solid history can be lost.
   Counts cover known losses. Keep the source and check the receiving program.
-  The synthetic samples passed `dwgread`. They haven't been opened or
+  Synthetic samples opened in `dwgread`, ACadSharp and GDAL (after fixing
+  the end of the header variables). GDAL only exposes a subset of model
+  geometry and text. These files have not been opened or
   resaved in AutoCAD, nanoCAD or BricsCAD. Check the DARTCAD part record
   after an external save, including a DXF to DWG conversion in nanoCAD.
 - 3DSOLIDs in DWGs show only edges, though there is an ACIS reader now.

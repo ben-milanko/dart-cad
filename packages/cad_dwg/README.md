@@ -63,6 +63,8 @@ rendered pages or guarantee another program will display them the same way.
 - LINE, POINT, CIRCLE, ARC, ELLIPSE, RAY, XLINE, LWPOLYLINE with bulges and
   widths, 3D polylines, SOLID, 3DFACE and SPLINE with control points or
   open chord-spaced fit points. Planar objects retain their normals.
+  Zero-length lines, equal-angle arcs and single or coincident polyline
+  vertices survive even when they have no visible length.
 - TEXT, MTEXT, ATTDEF, ATTRIB, INSERT and MINSERT, nested and anonymous
   blocks, the DARTCAD part record on a block, MLINE, TOLERANCE and LEADER.
   Text outside Windows-1252 uses `\U+XXXX` escapes.
@@ -107,8 +109,12 @@ From this package, run `fvm dart run tool/write_samples.dart OUT_DIR` for
 synthetic drawings by family, two sheets, a combined drawing and 100,000
 lines. Compare the files with `expected.json` in that directory. The counts
 are per space and exclude generated bookkeeping and dimension pictures.
-The external `dwgread` utility read these files. They have not been opened
-in AutoCAD, nanoCAD or BricsCAD. Check the copy in its intended application
-before relying on it and keep the original.
+All 11 samples opened in ACadSharp 3.8.67. GDAL 3.8.4 opened them after
+adding the four trailing header fields. The revised six-section files were
+checked with `dwgread` and GDAL 3.13.4. GDAL's CAD driver shows only
+supported geometry and text in model space. It skips dimensions and
+hatches and can warn about unclosed rings on faces. These files have
+not been opened in AutoCAD, nanoCAD or BricsCAD. Check the copy in its
+intended application before relying on it and keep the original.
 
 [Package guide](https://dart-cad.com/developers#packages) · [Support](https://dart-cad.com/support) · [Apache-2.0](LICENSE)
