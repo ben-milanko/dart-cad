@@ -14,11 +14,13 @@ List<String> dwgLosses(
   bool partDirty,
 ) {
   final l = appL10n(context), s = cadL10n(context);
-  String label(String key) => switch (key) {
-    'RGB' || 'ACI' => l.propColor,
+  String? label(String key, bool simplified) => switch (key) {
+    'RGB' => l.dwgNearestColor,
+    'ACI' => l.propColor,
     'TRANSPARENCY' => l.dwgTransparency,
-    'NAME' => l.propName,
-    'LAYER' || 'LAYER OVERRIDE' => l.propLayer,
+    'NAME' => simplified ? l.dwgRenamed : l.propName,
+    'LAYER' => l.propLayer,
+    'LAYER OVERRIDE' => l.dwgViewportLayers,
     'LTYPE' => l.propLinetype,
     'LINEWEIGHT' => l.propLineweight,
     'STYLE' => l.textStyle,
@@ -28,7 +30,9 @@ List<String> dwgLosses(
     'FONT' => l.propFont,
     'SCAN' => l.scanFileType,
     'XREF' => l.linksTitle,
-    'HISTORY' || 'DARTCAD' || 'SURFACE' || '3DSOLID' => l.history3d,
+    'HISTORY' || 'DARTCAD' => l.history3d,
+    'SURFACE' => l.dwgSolidFaces,
+    '3DSOLID' => simplified ? l.dwgSolidEdges : l.solids,
     'BLOCK' => l.infoBlocks,
     'LAYOUT' || 'CTAB' || 'PAGE' => l.infoLayouts,
     'VIEW' => l.view3d,
@@ -58,25 +62,36 @@ List<String> dwgLosses(
     'RAY' => s.entityRay,
     'XLINE' => s.entityConstructionLine,
     'TOLERANCE' => s.entityTolerance,
-    'XDATA' || 'XRECORD' || 'OBJECT' => l.dwgOtherData,
-    _ => '${l.dwgOtherData} ($key)',
+    _ => null,
   };
-  String list(Map<String, int> a, Map<String, int> b) {
+
+  var other = 0;
+  String list(
+    Map<String, int> a,
+    Map<String, int> b, {
+    bool simplified = false,
+  }) {
     final counts = <String, int>{};
     for (final e in [...a.entries, ...b.entries]) {
-      final name = label(e.key);
-      counts[name] = (counts[name] ?? 0) + e.value;
+      final name = label(e.key, simplified);
+      if (name == null && !simplified) {
+        other += e.value;
+        continue;
+      }
+      final key = name ?? e.key;
+      counts[key] = (counts[key] ?? 0) + e.value;
     }
-    return counts.entries.map((e) => '${e.key} ×${e.value}').join(', ');
+    return counts.entries.map((e) => '${e.key} ×${e.value}').join('\n');
   }
 
   final lost = list(d.omitted, save.unsaved);
-  final simpler = list(d.simplified, save.simplified);
+  final simpler = list(d.simplified, save.simplified, simplified: true);
   return [
     if (lost.isNotEmpty) l.importPdfLeftOut(lost),
     if (simpler.isNotEmpty) l.overwriteSimplified(simpler),
     if (DocumentTab.damaged(d)) l.overwriteUnreadable,
     if (partDirty) l.dwgPartEdits,
+    if (other != 0) l.importPdfLeftOut('${l.dwgOtherData} ×$other'),
   ];
 }
 
@@ -89,7 +104,7 @@ Future<bool> confirmDwgCopy(BuildContext context, List<String> lines) =>
             builder: (context) {
               final l = appL10n(context);
               return CadAlertDialog(
-                title: Text(l.saveAsDwg),
+                title: Text(l.dwgCopyTitle),
                 content: SingleChildScrollView(child: Text(lines.join('\n\n'))),
                 actions: [
                   TextButton(

@@ -81,6 +81,7 @@ void main() {
       await chooseDwg(t);
       expect(choices, isEmpty);
       expect(PersonOnly.question, isNotNull);
+      expect(find.text('Save a DWG copy?'), findsOneWidget);
       expect(find.textContaining('Saving as DWG is new'), findsOneWidget);
       expect(find.textContaining('Left out'), findsNothing);
       await t.tap(find.text('Cancel'));
@@ -127,7 +128,13 @@ void main() {
       await t.tap(find.text('New drawing'));
       await settle(t);
       final c = controllerOf(t);
-      c.drawing.omitted['IMAGE'] = 2;
+      c.drawing.omitted.addAll({
+        'XRECORD': 80,
+        'IMAGE': 2,
+        'LAYER OVERRIDE': 2,
+        'XDATA': 3,
+      });
+      c.drawing.simplified.addAll({'NAME': 1, '3DSOLID': 1});
       c.drawing.simplified['SPLINE'] = 1;
       c.drawing.diagnostics.add(
         CadDiagnostic(CadDiagnosticLevel.warning, 'damage'),
@@ -152,11 +159,21 @@ void main() {
         'Saving as DWG is new',
         'Image ×2',
         'Spline ×1',
-        'Color ×1',
+        'nearest of 255 standard colors ×1',
+        'Viewport layer settings ×2',
+        'Renamed items ×1',
+        '3D solids kept as edges only ×1',
         'could not be read',
       ]) {
         expect(find.textContaining(message), findsOneWidget, reason: message);
       }
+      final text = t
+          .widget<Text>(find.textContaining('Saving as DWG is new'))
+          .data!;
+      expect(
+        text,
+        endsWith("Data stored by other programs that DartCAD doesn't show ×83"),
+      );
       expect(name, isNull);
       await t.tap(find.text(_copy));
       await settle(t);
@@ -256,7 +273,13 @@ void main() {
             await t.tap(find.text('New drawing'));
             await settle(t);
             final c = controllerOf(t);
-            c.drawing.omitted['IMAGE'] = 2;
+            c.drawing.omitted.addAll({
+              'XRECORD': 80,
+              'IMAGE': 2,
+              'LAYER OVERRIDE': 2,
+              'XDATA': 3,
+            });
+            c.drawing.simplified.addAll({'NAME': 1, '3DSOLID': 1});
             c.addEntities([
               line(0, 0, 100, 0),
               const CadCircle(
