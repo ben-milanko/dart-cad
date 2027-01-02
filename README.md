@@ -21,14 +21,14 @@ To build this checkout, use the Flutter version in `.fvmrc`. Run `fvm flutter pu
 
 ## File support
 
-DWG opens from R13 through the 2018 format, DXF from R12 through 2018, and DGN from V7 and V8. Save a DXF copy for interchange. An edited V8 drawing can also be saved in its original format. Check the app's warnings and keep the original, as V8 output has not been verified in MicroStation. DWG and DGN V7 output are unsupported. Missing fonts, images, references and unsupported objects can affect the result.
+DWG opens from R13 through the 2018 format, DXF from R12 through 2018, and DGN from V7 and V8. Save a DXF copy for interchange. An edited V8 drawing can also be saved in its original format. Check the app's warnings and keep the original, as V8 output has not been verified in MicroStation. File → Save as DWG… writes an AutoCAD 2000 copy. Review the [DWG limits](packages/cad_dwg/README.md#saving-a-copy) and check it in the receiving CAD program. DGN V7 output is unsupported. Missing fonts, images, references and unsupported objects can affect the result.
 
 ## Packages
 
 | Package | Role |
 | --- | --- |
 | [`cad_model`](packages/cad_model/) | Format-neutral drawing model: entities, layers, blocks, line styles, colour tables, units. Also format detection. |
-| [`cad_dwg`](packages/cad_dwg/) | DWG reader (R13 to 2018+, `AC1012`–`AC1032`) into `cad_model`. |
+| [`cad_dwg`](packages/cad_dwg/) | Read R13 to 2018+ DWG (`AC1012`–`AC1032`) and write R2000 copies (`AC1015`). |
 | [`cad_dgn`](packages/cad_dgn/) | DGN reader (V7 ISFF and V8 OLE) into `cad_model`. |
 | [`cad_dxf`](packages/cad_dxf/) | DXF reader (ASCII R12 to 2018, binary) into `cad_model`, and an AutoCAD 2000 (`AC1015`) DXF writer from it. |
 | [`cad_graphics`](packages/cad_graphics/) | Drawing to display list: block/cell expansion, ByLayer/ByBlock resolution, linetypes, curve tessellation, extents. Primitives remember the entity they came from. |

@@ -105,7 +105,7 @@ drawing. A highlight doesn't notify the controller's listeners.
 - Something drawn by hand that takes clicks needs `Semantics` or a command that
   does the same. A question only the person may answer goes through
   `PersonOnly.ask`.
-- Two app test runs at once can fail each other, because they share the port.
+- Agent widget tests use port zero so the system chooses a free port.
 
 ## Speed
 

@@ -4,17 +4,25 @@ The code's comments are the full account. This is what to look for.
 
 ## DWG and nanoCAD
 
-- The app opens DWG and still saves as DXF (AC1015). Keep DXF as the default
-  until whole drawings round-trip through an independent DWG application.
+- Save defaults to DXF for an opened DWG. `_saveDwg` makes an R2000 copy.
+  Check the [support list](../../packages/cad_dwg/README.md#saving-a-copy).
+  Combine import and export loss counts and reader warnings before choosing
+  a name. A copy never changes the source path. Check all windows, including
+  tabs still loading, before writing.
 - `cad_dwg/lib/src/part_record.dart` reads and encodes the design kept on a
   block. The DARTCAD XRECORD holds base64 UTF-8 in group 1 strings. R2007
   and later store these as inline UTF-16LE, even though dictionary keys
   move to the string stream. Check the owners before trusting the record.
-- Native DWG writing has started with the geometry of LINE, CIRCLE, ARC
-  and 3DFACE in `entity_writer.dart`. Tests supply the object headers and
-  container. A file writer still needs those, handles, tables, checksums,
-  loss detection and independent verification. Never offer test containers
-  for saving.
+- `dwg_writer.dart` assigns handles and names before writing references.
+  `dwg_entities.dart` prepares entity data, including linked children.
+  `dwg_tables.dart` supplies controls, dictionaries, layouts, block records
+  and variables. `r2000_writer.dart` finishes checksums and the two headers.
+  Keep the reader's test containers separate. `dwg_verify.dart` compares
+  a fresh read against the plan before returning bytes.
+- Run `tool/write_samples.dart OUT_DIR` in `packages/cad_dwg`. Compare
+  `expected.json` with independent readers. Verbose `dwgread` can report
+  the unused HANDSEED as unresolved. Check it equals the next free handle.
+  `test/dwg_save_test.dart` also checks object links and section boundaries.
 - nanoCAD's own object types start with `MCS`. They are drawn from the picture
   stored in each object (`cad_dwg/lib/src/proxy_graphics.dart`).
 - `CadBlock.surfaces` has a part's faces and is lazy; `hasSurfaces` is cheap.
