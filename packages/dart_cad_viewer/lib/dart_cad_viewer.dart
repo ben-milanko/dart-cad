@@ -18,6 +18,7 @@ export 'src/cad_layer_list.dart';
 export 'src/cad_highlight.dart';
 export 'src/cad_lens.dart';
 export 'src/cad_measure.dart';
+export 'src/cad_painter.dart' show CadPictureRecorder;
 export 'src/cad_part_view.dart';
 export 'src/cad_scan_compare.dart'
     show CadScanComparison, compareScans, shadeOf;

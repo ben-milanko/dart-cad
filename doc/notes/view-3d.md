@@ -5,6 +5,9 @@ Read before work on rendering, picking or the turned view.
 - Flow: `CadDisplayListBuilder(spatial: true)` keeps heights and faces,
   `CadScene` flattens them, then Flutter GPU (`dart_cad_viewer/lib/src/gpu/`)
   or `CadSceneRenderer` draws. A change of looks goes in both.
+- Boxed MCP pictures use a separate parallel projection and software
+  renderer. Keep the plane and depth tests for labels in `agent_picture.dart`
+  in step with `CadSceneView`. Plain pictures capture the live view.
 - The fallback is used on the web, without Impeller, and for drawings with
   scans. The developer tools (F12) say which one draws, and why.
 - `CadView` lies on top, clear, and takes the pointer; `CadSceneView` paints

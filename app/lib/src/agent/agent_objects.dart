@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:cad_edit/cad_edit.dart';
+import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 
 /// Numbers for the objects of drawings, so that an agent can name them.
 ///
@@ -17,7 +19,12 @@ class AgentObjects {
   void watch(CadEditSession session) {
     if (_watched[session] ?? false) return;
     _watched[session] = true;
-    session.addListener(() => session.lastSwaps.forEach(_follow));
+    session.addListener(() {
+      session.lastSwaps.forEach(_follow);
+      session.lastLayerChange?.replaced.forEach((old, next) {
+        if (_numbers[old] case final id?) _numbers[next] = id;
+      });
+    });
   }
 
   void _follow(CadEditChange change) {
@@ -84,14 +91,68 @@ String kindOf(CadEntity e) => switch (e) {
   CadDimension() => 'dimension',
 };
 
+/// Shared only within one answer. Identically transformed placements differ
+/// in Z by their insertion heights. Clip polygons and attribute positions
+/// belong to individual inserts and must be measured separately.
+class AgentHeights {
+  final _ranges = <(String, String, CadVec3, double), (double, double)>{};
+
+  (double, double) of(CadEntity e, CadDisplayList Function() build) {
+    (double, double) measure() {
+      final scene = CadScene.from(build());
+      var low = double.infinity, high = double.negativeInfinity;
+      for (final item in scene.items) {
+        if (item.isEmpty) continue;
+        low = math.min(low, item.low.z + scene.origin.z);
+        high = math.max(high, item.high.z + scene.origin.z);
+      }
+      return (low, high);
+    }
+
+    if (e is! CadInsert ||
+        !e.normal.isUnitZ ||
+        !e.props.visible ||
+        e.clip.isNotEmpty ||
+        e.attributes.isNotEmpty ||
+        e.rows != 1 ||
+        e.columns != 1) {
+      return measure();
+    }
+    final z = e.position.z;
+    final key = (e.block, e.props.layer, e.scale, e.rotation);
+    final (lo, hi) = _ranges.putIfAbsent(key, () {
+      final (a, b) = measure();
+      return (a - z, b - z);
+    });
+    return (lo + z, hi + z);
+  }
+}
+
 /// [e] for an agent: what it is, where, and how large. Lengths are in
 /// drawing units and angles in degrees.
 Map<String, Object?> describeObject(
   CadEntity e, {
   required int id,
   required CadDrawing drawing,
+  required AgentHeights heights,
   CadBounds? bounds,
 }) {
+  late final spatial = CadDisplayListBuilder(
+    drawing,
+    spatial: true,
+  ).buildEntities([e]);
+  final (low, high) = heights.of(e, () => spatial);
+  final text = CadBounds();
+  if (e is CadText || e is CadMText) {
+    for (final run in spatial.primitives.whereType<CadTextRun>()) {
+      for (final p in CadPictureRecorder.textCorners(
+        run,
+        capBox: e is CadText,
+      )) {
+        text.add(p.dx, p.dy);
+      }
+    }
+  }
   final area = areaOf(e), length = pathOf(e)?.length;
   final normal = switch (e) {
     CadCircle(:final normal) ||
@@ -107,8 +168,19 @@ Map<String, Object?> describeObject(
   };
   return {
     'id': id,
+    if (id < 0) 'read_only': true,
+    if (low.isFinite && high.isFinite) 'z_range': [_n(low), _n(high)],
+    if (!text.isEmpty)
+      'text_bounds': [
+        _n(text.minX),
+        _n(text.minY),
+        _n(text.maxX),
+        _n(text.maxY),
+      ],
     'kind': kindOf(e),
     'layer': e.props.layer,
+    if (e.props.lineweight != CadLineweight.byLayer)
+      'lineweight': e.props.lineweight,
     if (e.props.color != CadColor.byLayer) 'color': '${e.props.color}',
     if (!e.props.linetype.isByLayer) 'linetype': '${e.props.linetype}',
     ...switch (e) {

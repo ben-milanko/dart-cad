@@ -78,6 +78,15 @@ class CutViewCommand extends CadCommand {
   void surface(CadSceneHit hit) {
     final lens = _lens!;
     if (lens.faceOf(hit) case CadSceneCylinder(:final center, :final axis)) {
+      return alongFace(center, axis: axis);
+    }
+    alongFace(hit.point, normal: hit.normal);
+  }
+
+  /// Starts a cut on a face, or lengthwise through a cylinder's axis.
+  void alongFace(CadVec3 point, {CadVec3? normal, CadVec3? axis}) {
+    final lens = _lens!;
+    if (axis != null) {
       // Lengthwise through the middle, seen as squarely as can be.
       var normal = lens.towardsViewer;
       normal = normal - axis * normal.dot(axis);
@@ -85,11 +94,11 @@ class CutViewCommand extends CadCommand {
         normal = axis.cross(axis.x.abs() < 0.9 ? _xAxis : CadVec3.unitZ);
       }
       normal = normal.normalized();
-      return _hold(center, normal, normal);
+      return _hold(point, normal, normal);
     }
     // Lines face no way of their own.
-    final normal = hit.normal ?? lens.towardsViewer;
-    _hold(hit.point, normal, normal);
+    final way = normal ?? lens.towardsViewer;
+    _hold(point, way, way);
   }
 
   static const _xAxis = CadVec3(1, 0);

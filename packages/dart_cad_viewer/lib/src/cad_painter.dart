@@ -519,7 +519,13 @@ class CadPictureRecorder {
 
   /// Corners of the box [t] is drawn in, in drawing coordinates, going
   /// round from its top left. Lays the text out, so this is for a few runs.
-  static List<Offset> textCorners(CadTextRun t, {String? fontFamily}) {
+  /// With [capBox], measure from the baseline to the capitals instead of
+  /// including the font's line spacing. Use for single-line labels only.
+  static List<Offset> textCorners(
+    CadTextRun t, {
+    String? fontFamily,
+    bool capBox = false,
+  }) {
     if (!(t.height > 0) || !t.height.isFinite) return const [];
     final k = t.height / CadTextLayout.capHeight;
     final layout = CadTextLayout(
@@ -530,8 +536,10 @@ class CadPictureRecorder {
       fontFamily: fontFamily,
       resolveColor: (_) => const Color(0xFF000000),
     );
-    final (sx, dx, dy) = _place(t, layout, k);
-    final (w, h) = (layout.width, layout.height);
+    final (sx, dx, top) = _place(t, layout, k);
+    final dy = top + (capBox ? layout.capTop : 0);
+    final w = layout.width;
+    final h = capBox ? layout.baseline - layout.capTop : layout.height;
     layout.dispose();
     final cos = math.cos(t.rotation), sin = math.sin(t.rotation);
     final slant = math.tan(t.oblique);

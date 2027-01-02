@@ -67,6 +67,20 @@ class AgentAccess extends ChangeNotifier {
   Preferences? _preferences;
   server.AgentServer? _server;
   final _windows = <AgentWindow>[];
+  final _ids = Map<AgentWindow, int>.identity();
+  int _lastWindow = 0;
+
+  int idOf(AgentWindow w) => _ids[w]!;
+
+  // HTTP requests can be stateless. Keep a choice only for the call and
+  // the work it starts (including asynchronous file dialogs).
+  static const _target = #dartCadWindow;
+
+  AgentWindow? get target => Zone.current[_target] as AgentWindow?;
+
+  Future<T> inWindow<T>(AgentWindow w, Future<T> Function() run) =>
+      runZoned(run, zoneValues: {_target: w});
+
   late final tools = AgentTools(this);
 
   bool get isOn => _preferences?.get<bool>(_onKey) ?? false;
@@ -105,6 +119,7 @@ class AgentAccess extends ChangeNotifier {
 
   void add(AgentWindow window, Preferences preferences) {
     _windows.add(window);
+    _ids[window] = ++_lastWindow;
     if (_preferences != null) return;
     _preferences = preferences;
     if (isOn) _start();
@@ -112,6 +127,10 @@ class AgentAccess extends ChangeNotifier {
 
   void remove(AgentWindow window) {
     _windows.remove(window);
+    final id = _ids.remove(window);
+    if (id != null && AgentFiles.wanted?.window == id) {
+      AgentFiles.choose(const []);
+    }
     if (_windows.isEmpty) {
       _stop();
       _preferences = null;
@@ -153,7 +172,7 @@ class AgentAccess extends ChangeNotifier {
       if (!isOn) return await started.stop();
       _server = started;
       SafeSaver.mayReplace = _mayReplace;
-      AgentFiles.install(() => agentActs);
+      AgentFiles.install(() => agentActs, () => _ids[target ?? window]);
       GestureBinding.instance.pointerRouter.addGlobalRoute(_pointed);
       HardwareKeyboard.instance.addHandler(_typed);
     } catch (e) {
@@ -221,8 +240,8 @@ class AgentAccess extends ChangeNotifier {
   /// Asks the person before an agent replaces the file at [path].
   Future<bool> _mayReplace(String path) async {
     if (!agentActs) return true;
-    final w = window;
-    if (w == null || question != null) return false;
+    final w = target ?? window;
+    if (w == null || !windows.contains(w) || question != null) return false;
     return PersonOnly.ask(
       'Replace the file $path?',
       () => askToReplace(w.context, path),

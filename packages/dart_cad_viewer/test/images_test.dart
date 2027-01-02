@@ -6,7 +6,6 @@ import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dart_cad_viewer/src/cad_images.dart';
-import 'package:dart_cad_viewer/src/cad_painter.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _red = 0xFFFF0000, _green = 0xFF00FF00;

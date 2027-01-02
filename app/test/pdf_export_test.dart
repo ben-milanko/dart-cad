@@ -111,6 +111,8 @@ void main() {
     expect(pdf.pageCount, 1);
     expect(pdf.page(0).mediaBox.width, closeTo(594 / 25.4 * 72, 1));
     expect(c.session.dirty, isFalse);
+    // A system-font notification can queue a relayout on the saved frame.
+    await t.pump();
     debugDefaultTargetPlatformOverride = null;
   });
 

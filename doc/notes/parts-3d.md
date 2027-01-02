@@ -56,7 +56,8 @@ including editing the history of parts made in nanoCAD.
   `_with`, `copyWith` and `withProblem`. New keys in a part's `data` are carried
   over in `PartTwin._as`.
 - Never match edges by index: the order of `partEdges` changes with sizes. Use
-  `EdgeFollower`.
+  `EdgeFollower`. MCP picks only resolve against the snapshot that issued
+  them. Re-list after an edit, even if the edge count stayed the same.
 - Not there: taper with splines or a slant, smooth lofts to a tip, fillets
   along free sides or where pipes meet, splines in sheet metal and sketches,
   shells with walls of different thickness, PRESSPULL on curved faces or sheet

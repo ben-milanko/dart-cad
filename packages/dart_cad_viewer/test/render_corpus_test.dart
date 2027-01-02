@@ -8,7 +8,6 @@ import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart' show CadBounds;
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dart_cad_viewer/src/cad_images.dart';
-import 'package:dart_cad_viewer/src/cad_painter.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

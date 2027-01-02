@@ -1,11 +1,14 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:typed_data' show Float64List;
 import 'dart:ui' as ui;
 
 import 'package:cad_edit/cad_edit.dart';
+import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -15,26 +18,37 @@ import '../../l10n/app_l10n.dart';
 import '../devtools.dart';
 import '../notices.dart';
 import '../parts.dart';
+import '../sheet_metal_model.dart';
+import '../sheet_tool_actions.dart';
+import '../sheet_toolbar.dart';
+import '../solid_model.dart';
 import '../tools.dart';
 import 'agent_access.dart';
+import 'agent_commands.dart';
 import 'agent_files.dart';
 import 'agent_objects.dart';
 import 'agent_parts.dart';
 import 'agent_screen.dart';
 
+part 'agent_picture.dart';
+part 'agent_properties.dart';
+part 'agent_layers.dart';
+part 'agent_geometry.dart';
+
 /// What an agent is told about the app when it connects.
 const agentInstructions =
     'DartCAD is a CAD program that the person has open on this computer. '
     'These tools work in its window, in the drawing the person sees, and '
-    'every edit can be undone with the command U. '
+    'every edit can be undone with the command U. Use list_windows and pass '
+    'window on each call to target a particular window. '
     'Every tool of the app is a command, as in AutoCAD: find it with '
     'list_commands and run it with run_command, giving points, numbers and '
     'options in the order the command asks for them. The answer says what the '
     'command wants next, what it reported and which objects changed. '
     'Read the drawing with get_state and list_objects, and check your work '
     'with get_picture. Dialogs, panels, menus and pages are used with '
-    'list_controls and use_control; what has no control, such as an edge in '
-    'the 3D view, with use_pointer at a point in a picture of the window. '
+    'list_controls and use_control. Pick faces and edges with list_geometry '
+    'and pass their ids to run_command. '
     'Lengths are in drawing units, angles in degrees, '
     'counter-clockwise from the x axis. '
     'Sheet metal parts and solids are read and changed by their steps and '
@@ -93,20 +107,58 @@ class AgentTools {
 
   final AgentAccess _access;
   final _objects = AgentObjects();
+  final _geometry = Expando<_Geometry>();
+  final _pictures = _PictureScenes();
   final screen = AgentScreen();
 
   /// Calls run one after another, in the order they came.
   Future<void> _last = Future.value();
 
+  static const _pointerWarning =
+      'Drawing points in a boxed window picture are not screen points. '
+      'Run ZOOM first, then take a plain window picture without box for use_pointer.';
+  static const _layerDefaults =
+      'Omitted layer fields mean color 7, Continuous, default lineweight, '
+      'opaque, on, thawed, unlocked, plotted and not current.';
+
   late final List<AgentTool> all = [
+    _tool(
+      'list_windows',
+      'List windows',
+      'Open windows with stable ids. Without window, calls use the front '
+          'window or the newest when another app is in front.',
+      (_) async => AgentAnswer({
+        'windows': [
+          for (final w in _access.windows)
+            {
+              'id': _access.idOf(w),
+              'front': w.isFront,
+              'default': w == _access.window,
+              'drawing': ?w.shownTab?.title,
+              'tabs': [for (final t in w.openTabs) t.title],
+            },
+        ],
+      }),
+      readOnly: true,
+    ),
     _tool(
       'get_state',
       'See what is open',
       'The open drawings, and of the one on screen: format, units, layers, '
           'layouts, selection, the running command with what it wants, and '
-          'the latest lines of the command line.',
+          'the latest lines of the command line. $_layerDefaults',
       _getState,
       readOnly: true,
+    ),
+    _tool(
+      'change_layer',
+      'Set a layer',
+      'Give name and properties to change together. create true adds a new '
+          'layer and makes it current unless current is false. rename moves all '
+          'objects. Reference layer overrides belong to this drawing. $_layerDefaults',
+      _changeLayer,
+      inputs: _layerFields,
+      required: ['name'],
     ),
     _tool(
       'list_commands',
@@ -123,6 +175,26 @@ class AgentTools {
       },
     ),
     _tool(
+      'list_geometry',
+      'List part faces and edges',
+      'Give the object id of a placed solid or sheet metal part. Positions '
+          'are in drawing coordinates. Sheet edges are bend targets. Mesh areas '
+          'and curved lengths marked approximate are estimates. Pass ids to '
+          'run_command geometry before editing. List again after any edit.',
+      _listGeometry,
+      readOnly: true,
+      required: ['object'],
+      inputs: {
+        'object': {'type': 'integer'},
+        'type': {
+          'type': 'string',
+          'enum': ['face', 'edge'],
+        },
+        'limit': {'type': 'integer', 'minimum': 1, 'maximum': 500},
+        'offset': {'type': 'integer', 'minimum': 0},
+      },
+    ),
+    _tool(
       'run_command',
       'Run a command',
       'Runs a command and answers what it asks for, as typed on the command '
@@ -132,10 +204,24 @@ class AgentTools {
           '"Close"; text; "#12" for the object with the id 12 where the '
           'command wants objects; or "" for Enter, which ends a selection or '
           'the command. Most commands that change objects also take what was '
-          'selected before with select_objects. Example: command "LINE", '
+          'selected before, skipping selection. selection gives the first 20 ids '
+          'of selection_count. Use list_objects selected true for more. Clear it '
+          'with select_objects ids []. TEXT takes another line until "". '
+          'BOX and similar solids use defaults immediately. Example: command "LINE", '
           'inputs ["0,0", "100,0", "@0,50", ""].',
       _runCommand,
       inputs: {
+        'geometry': {
+          'type': 'array',
+          'minItems': 1,
+          'items': {'type': 'string'},
+          'description':
+              'IDs from list_geometry on one part, or two parts for ASSEMBLY. PRESSPULL takes one face and distance, '
+              'SHELL takes faces and wall thickness (optional Closed first), in inputs. '
+              'FILLETEDGE, CHAMFEREDGE and THREAD take edges at editor defaults. '
+              'Sheet tools take one edge or face. SMADDEDGE also needs a flange step in inputs.',
+        },
+
         'command': {
           'type': 'string',
           'description': 'Its name or short name, from list_commands.',
@@ -158,10 +244,23 @@ class AgentTools {
       'List objects',
       'The objects of the space on screen (model space, a layout or a block) '
           'with their id, kind, layer, position, size and bounds. Ids stay '
-          'the same while an object is edited.',
+          'the same while an object is edited. z_range gives the min and max Z '
+          'of the drawn geometry including insert transforms. bounds is the '
+          'conservative pick box. text_bounds measures laid-out width and cap '
+          'height (full layout for MTEXT), not individual glyph outlines. '
+          'An omitted object lineweight means ByLayer. '
+          'Other spaces have negative read-only ids. List again after opening.',
       _listObjects,
       readOnly: true,
       inputs: {
+        'block': {
+          'type': 'string',
+          'description': 'Definition in block coordinates, before insertion.',
+        },
+        'space': {
+          'type': 'string',
+          'description': 'Model or layout name, in its own coordinates.',
+        },
         'ids': {
           'type': 'array',
           'items': {'type': 'integer'},
@@ -194,6 +293,67 @@ class AgentTools {
       },
     ),
     _tool(
+      'set_properties',
+      'Edit objects by id',
+      'Apply the same Properties fields to all ids as one edit. Coordinates '
+          'are in object axes, angles in degrees. Give font alone, or material, '
+          'density and finish together for part definitions (all instances).',
+      _setProperties,
+      required: ['ids', 'properties'],
+      inputs: {
+        'ids': {
+          'type': 'array',
+          'items': {'type': 'integer'},
+          'minItems': 1,
+        },
+        'properties': {
+          'type': 'object',
+          'additionalProperties': false,
+          'properties': {
+            ..._appearance,
+            for (final key in [
+              'layer',
+              'text',
+              'style',
+              'font',
+              'name',
+              'direction',
+              'tag',
+              'prompt',
+              'material',
+              'finish',
+            ])
+              key: _string,
+            for (final key in [
+              'x',
+              'y',
+              'start_x',
+              'start_y',
+              'end_x',
+              'end_y',
+              'center_x',
+              'center_y',
+              'radius',
+              'diameter',
+              'start_angle',
+              'end_angle',
+              'rotation',
+              'width',
+              'height',
+              'scale_x',
+              'scale_y',
+              'scale',
+              'density',
+            ])
+              key: {'type': 'number'},
+            for (final key in ['closed', 'hidden', 'constant', 'on', 'locked'])
+              key: _flag,
+            'attributes': {'type': 'object', 'description': 'Text by tag.'},
+          },
+        },
+      },
+    ),
+    _tool(
       'select_objects',
       'Select objects',
       'Selects the objects with these ids in place of what is selected. No '
@@ -215,10 +375,24 @@ class AgentTools {
       'get_picture',
       'Take a picture',
       'A picture of the drawing as it is on screen, or of the whole window '
-          'with its panels and dialogs. In the plan, box shows that part of '
-          'the drawing first; the view stays there.',
+          'with its panels and dialogs. With box, render the drawing off screen '
+          'without moving the view. In 3D this frames the box in parallel '
+          'projection from the current or specified direction. $_pointerWarning',
       _getPicture,
+      readOnly: true,
       inputs: {
+        'direction': {
+          'type': 'string',
+          'enum': _directions.keys.toList(),
+          'description': 'With box, look from this 3D direction.',
+        },
+        'z_range': {
+          'type': 'array',
+          'items': {'type': 'number'},
+          'minItems': 2,
+          'maxItems': 2,
+          'description': 'Min and max Z to frame. Defaults to scene height.',
+        },
         'of': {
           'type': 'string',
           'enum': ['drawing', 'window'],
@@ -331,7 +505,7 @@ class AgentTools {
       'Clicks, drags, rests or turns the wheel at a point of the window, '
           'measured in pixels of get_picture with of "window", from the top '
           'left. For what has no command and no control: picking an edge or '
-          'face of a part, sketching, dragging a grip.',
+          'face of a part, sketching, dragging a grip. $_pointerWarning',
       _usePointer,
       inputs: {
         'at': _point,
@@ -500,7 +674,14 @@ class AgentTools {
     name: name,
     title: title,
     description: description,
-    inputs: inputs,
+    inputs: {
+      ...inputs,
+      if (name != 'list_windows')
+        'window': {
+          'type': 'integer',
+          'description': 'Id from list_windows, for this call only.',
+        },
+    },
     required: required,
     readOnly: readOnly,
     call: (given) {
@@ -513,7 +694,16 @@ class AgentTools {
       }
       Future<AgentAnswer> answer() async {
         try {
-          return await run(given);
+          if (!given.containsKey('window')) return await run(given);
+          final id = given['window'];
+          if (id is! int) throw _closed;
+          final w = _access.windows
+              .where((w) => _access.idOf(w) == id)
+              .firstOrNull;
+          if (w == null) throw _closed;
+          final result = await _access.inWindow(w, () => run(given));
+          if (!_access.windows.contains(w)) throw _closed;
+          return result;
         } on AgentRefusal catch (e) {
           return AgentAnswer.error(e.message);
         } catch (e) {
@@ -544,8 +734,32 @@ class AgentTools {
     }
   }
 
+  static const _closed = AgentRefusal(
+    'That window is closed or unknown. Choose an open id with list_windows.',
+  );
+
+  AgentWindow? get _chosen {
+    final w = _access.target;
+    if (w == null) return _access.window;
+    if (!_access.windows.contains(w)) throw _closed;
+    return w;
+  }
+
+  // Keystrokes go to the global focus, unlike a pointer or semantics action.
+  void _checkFocus() {
+    if (_access.target == null) return;
+    final at = FocusManager.instance.primaryFocus?.context;
+    if (at == null ||
+        !at.mounted ||
+        View.maybeOf(at) != View.of(_window.context)) {
+      throw const AgentRefusal(
+        'Focus that window first, then try the key or field again.',
+      );
+    }
+  }
+
   AgentWindow get _window =>
-      _access.window ?? (throw const AgentRefusal('No window is open.'));
+      _chosen ?? (throw const AgentRefusal('No window is open.'));
 
   CadViewController get _drawing {
     final c = _window.shownTab?.controller;
@@ -566,7 +780,7 @@ class AgentTools {
     final until = DateTime.now().add(const Duration(seconds: 20));
     while (_access.question == null &&
         AgentFiles.wanted == null &&
-        (_access.window?.isBusy ?? false) &&
+        (_chosen?.isBusy ?? false) &&
         DateTime.now().isBefore(until)) {
       await Future<void>.delayed(const Duration(milliseconds: 50));
       await _frame();
@@ -585,7 +799,7 @@ class AgentTools {
 
   /// What the agent has to know besides what it asked for.
   Map<String, Object?> get _besides {
-    final w = _access.window;
+    final w = _chosen;
     final open =
         w != null && w.mounted && !(ModalRoute.isCurrentOf(w.context) ?? true);
     return {
@@ -612,6 +826,7 @@ class AgentTools {
     final w = _window;
     final tab = w.shownTab, c = tab?.controller;
     return AgentAnswer({
+      'window': _access.idOf(w),
       'tabs': [
         for (final (i, t) in w.openTabs.indexed)
           {
@@ -670,13 +885,16 @@ class AgentTools {
       if (!b.isEmpty) 'bounds': [b.minX, b.minY, b.maxX, b.maxY],
       'current_layer': c.currentLayer,
       'layers': [
-        for (final name in c.layers)
-          {
-            'name': name,
-            if (!c.isLayerVisible(name)) 'hidden': true,
-            if (c.isLayerLocked(name)) 'locked': true,
-          },
+        for (final name in {
+          ...c.listedLayers,
+          ...d.layers.keys,
+          c.currentLayer,
+        })
+          _layerDetails(c, name),
       ],
+      'text_styles': d.textStyles.keys.toList(),
+      'dimension_styles': d.dimStyles.keys.toList(),
+      'linetypes': {'Continuous', ...d.linetypes.keys}.toList(),
       'blocks': [
         for (final b in d.blocks.values)
           if (!b.isAnonymous && !b.isXref && !b.fromXref) b.name,
@@ -701,8 +919,15 @@ class AgentTools {
   Map<String, Object?> _running(CadViewController c) {
     final cmd = c.command, name = c.commandName, options = c.commandOptions;
     return {
+      'selection': [for (final e in c.selection.take(20)) _objects.of(e)],
+      'selection_count': c.selection.length,
       if (name != null)
         'running': {
+          if (cmd?.selecting ?? false)
+            'finish': _finishSelection
+          else if (name == 'TEXT' &&
+              c.commandPrompt == c.strings.promptEnterText)
+            'finish': 'Type another line or send "" (Enter) to finish TEXT.',
           'command': name,
           'wants': c.commandPrompt,
           if (options.isNotEmpty) 'options': options,
@@ -747,7 +972,7 @@ class AgentTools {
         'command': command,
         if (short.isNotEmpty) 'short': short,
         'name': name,
-        'does': ?(does == name ? null : does),
+        'does': agentHelp(command) ?? does ?? name,
         if (c == null ? action == null : !(action?.enabled ?? true))
           'usable_now': false,
         if (action?.on ?? false) 'on': true,
@@ -770,6 +995,9 @@ class AgentTools {
   Future<AgentAnswer> _runCommand(Map<String, dynamic> inputs) async {
     final w = _window;
     final name = '${inputs['command'] ?? ''}'.trim();
+    if (inputs.containsKey('geometry')) {
+      return _useGeometry(name.toUpperCase(), inputs);
+    }
     final answers = [
       for (final i in inputs['inputs'] as List? ?? const []) '$i',
     ];
@@ -780,12 +1008,31 @@ class AgentTools {
         'with list_controls and use_control.',
       );
     }
-    w.shownTab?.error = null;
     // Kept, as the command can open another drawing.
     final before = w.shownTab?.controller;
     if (before != null) _objects.watch(before.session);
     final space = before?.space;
     final was = before == null ? null : _objects.index(before.entities);
+    // ERASE can act on a preselection before the first prompt. Validate
+    // the leading object ids together, leaving later text answers alone.
+    if (name.isNotEmpty &&
+        was != null &&
+        answers.isNotEmpty &&
+        _objectInput.hasMatch(answers.first.trim()) &&
+        !(commandFor(name, before!)?.acceptsText ?? false)) {
+      for (final answer in answers) {
+        final match = _objectInput.firstMatch(answer.trim());
+        if (match == null) break;
+        final id = int.tryParse(match[1]!);
+        if (id != null && id < 0) throw const AgentRefusal(_readOnlyId);
+        if (!was.containsKey(id)) {
+          throw AgentRefusal(
+            'There is no object $answer here. Check list_objects.',
+          );
+        }
+      }
+    }
+    w.shownTab?.error = null;
     final said = [...?before?.history];
 
     String? problem;
@@ -801,7 +1048,8 @@ class AgentTools {
       for (final a in answers) {
         final c = w.shownTab?.controller;
         if (c == null || c != before || !_waits(c)) {
-          problem = 'The command ended before this input.';
+          problem =
+              immediateSolid(name) ?? 'The command ended before this input.';
           break;
         }
         problem = _give(c, a);
@@ -858,15 +1106,23 @@ class AgentTools {
     return null;
   }
 
+  static final _objectInput = RegExp(r'^#(-?\d+)$');
+  static const _finishSelection =
+      'Send "" (Enter) to finish selecting before the next value.';
+
   /// Gives the running command one answer. Returns what went wrong.
   String? _give(CadViewController c, String answer) {
-    final object = RegExp(r'^#(\d+)$').firstMatch(answer.trim());
+    final object = _objectInput.firstMatch(answer.trim());
     if (object == null || (c.command?.acceptsText ?? false)) {
       return c.commandInput(answer)
           ? null
-          : '"$answer" isn\'t what the command wants: ${c.commandPrompt}';
+          : '"$answer" isn\'t what the command wants: ${c.commandPrompt} '
+                '${c.command?.selecting == true ? _finishSelection : ""}';
     }
-    final id = int.parse(object[1]!), e = _objects.index(c.entities)[id];
+    final id = int.tryParse(object[1]!);
+    if (id == null) return 'Give an object id from list_objects.';
+    final e = _objects.index(c.entities)[id];
+    if (id < 0) return _readOnlyId;
     if (e == null) return 'There is no object $id here.';
     final cmd = c.command;
     if (cmd == null || cmd.selecting) {
@@ -876,7 +1132,12 @@ class AgentTools {
       c.select([e], add: true);
       return null;
     }
-    if (!cmd.picksObjects) return 'The command wants ${c.commandPrompt}';
+    if (!cmd.picksObjects) {
+      final why = c.selection.isEmpty
+          ? ''
+          : 'Objects are already selected. Give the next value, or cancel and clear with select_objects ids []. ';
+      return '${why}The command wants ${c.commandPrompt}';
+    }
     final path = pathOf(e);
     final at = path?.at(path.length / 2);
     if (at == null || c.entityAt(Offset(at.x, at.y)) != e) {
@@ -903,6 +1164,7 @@ class AgentTools {
   static const _mostChanges = 50;
 
   Map<String, Object?> _changes(CadViewController c, Map<int, CadEntity> was) {
+    final heights = AgentHeights();
     final now = _objects.index(c.entities);
     final added = [
       for (final MapEntry(:key, :value) in now.entries)
@@ -925,6 +1187,7 @@ class AgentTools {
                 e,
                 id: id,
                 drawing: c.drawing,
+                heights: heights,
                 bounds: c.pickIndex.boundsOf(e),
               ),
           ],
@@ -945,7 +1208,36 @@ class AgentTools {
 
   Future<AgentAnswer> _listObjects(Map<String, dynamic> inputs) async {
     final c = _drawing;
-    final ids = (inputs['ids'] as List?)?.cast<num>().map((n) => n.toInt());
+    final block = inputs['block'] as String?,
+        space = inputs['space'] as String?;
+    final d = c.drawing;
+    final here = c.activeViewport == null ? c.space : const CadModelSpace();
+    CadSpace where = here;
+    if (block != null) {
+      if (space != null) {
+        throw const AgentRefusal('Give block or space, not both.');
+      }
+      final b = d.block(block);
+      if (b == null) {
+        throw const AgentRefusal(
+          'Unknown block. Check get_state for block names.',
+        );
+      }
+      where = CadBlockSpace(b.name);
+    } else if (space != null) {
+      where =
+          c.spaces
+              .where((s) => s.toString().toUpperCase() == space.toUpperCase())
+              .firstOrNull ??
+          (throw AgentRefusal('Choose a space from ${c.spaces.join(", ")}.'));
+    }
+    final away = where != here;
+    final entities = switch (where) {
+      CadModelSpace() => d.modelSpace,
+      CadLayoutSpace(:final layout) => c.session.entitiesOf(layout),
+      CadBlockSpace(:final name) => d.block(name)!.entities,
+    };
+    final ids = inputs.containsKey('ids') ? _objectIds(inputs['ids']) : null;
     final only = ids?.toSet();
     final kind = inputs['kind'] as String?, layer = inputs['layer'] as String?;
     final text = (inputs['text'] as String?)?.toLowerCase();
@@ -954,19 +1246,26 @@ class AgentTools {
         : null;
     final found = [
       for (final MapEntry(key: id, value: e)
-          in _objects.index(c.entities).entries)
-        if ((only?.contains(id) ?? true) &&
+          in _objects.index(entities).entries)
+        if ((only?.contains(away ? -id : id) ?? true) &&
             (kind == null || kindOf(e) == kind.toLowerCase()) &&
             (layer == null ||
                 e.props.layer.toUpperCase() == layer.toUpperCase()) &&
             (selected?.contains(e) ?? true) &&
             (text == null || _textOf(e).toLowerCase().contains(text)))
-          (id, e),
+          (away ? -id : id, e),
     ];
+    final heights = AgentHeights();
     final offset = (inputs['offset'] as num? ?? 0).toInt();
     final limit = (inputs['limit'] as num? ?? 100).toInt().clamp(1, 500);
     return AgentAnswer({
-      'space': '${c.space}',
+      'space': space == null && block == null ? '${c.space}' : '$where',
+      'coordinates': where is CadBlockSpace
+          ? 'block, before insertion'
+          : where is CadLayoutSpace
+          ? 'paper'
+          : 'model',
+      if (away) 'read_only': true,
       'units': c.drawing.units.name,
       'count': found.length,
       'objects': [
@@ -975,7 +1274,10 @@ class AgentTools {
             e,
             id: id,
             drawing: c.drawing,
-            bounds: c.pickIndex.boundsOf(e),
+            heights: heights,
+            bounds: away
+                ? CadDisplayListBuilder(d).buildEntities([e]).bounds
+                : c.pickIndex.boundsOf(e),
           ),
       ],
       if (offset + limit < found.length) 'next_offset': offset + limit,
@@ -995,12 +1297,28 @@ class AgentTools {
     _ => '',
   };
 
+  // Some clients encode an integer id as 1.0. Never truncate a fraction
+  // to the id of a different object.
+  static Iterable<int> _objectIds(Object? ids) sync* {
+    if (ids is! List) throw const AgentRefusal('Give ids as an array.');
+    for (final n in ids) {
+      if (n is! num || !n.isFinite || n != n.toInt()) {
+        throw const AgentRefusal('Use integer ids from list_objects.');
+      }
+      yield n.toInt();
+    }
+  }
+
+  static const _readOnlyId =
+      'This id is read-only. Open its block or space and run list_objects again.';
+
   Future<AgentAnswer> _selectObjects(Map<String, dynamic> inputs) async {
     final c = _drawing;
     final here = _objects.index(c.entities);
     final chosen = <CadEntity>[];
-    for (final n in (inputs['ids'] as List).cast<num>()) {
-      final e = here[n.toInt()];
+    for (final n in _objectIds(inputs['ids'])) {
+      if (n < 0) throw const AgentRefusal(_readOnlyId);
+      final e = here[n];
       if (e == null) throw AgentRefusal('There is no object $n here.');
       if (!c.isSelectable(e)) {
         throw AgentRefusal(
@@ -1024,34 +1342,38 @@ class AgentTools {
 
   Future<AgentAnswer> _getPicture(Map<String, dynamic> inputs) async {
     final w = _window;
-    if (inputs['box'] case final List<dynamic> box) {
-      final [x0, y0, x1, y1] = [for (final v in box) (v as num).toDouble()];
-      final c = _drawing;
-      if (w.shownTab?.scene != null) {
-        throw const AgentRefusal(
-          'box only works in the plan. Here run a view command first, such '
-          'as TOP, SWISO or _zoomExtents.',
-        );
+    final ui.Image image;
+    if (inputs.keys.any({'box', 'direction', 'z_range'}.contains)) {
+      final area = await _areaPicture(
+        _drawing,
+        w.shownTab?.scene,
+        inputs,
+        _pictures,
+      );
+      if (inputs['of'] == 'window') {
+        try {
+          image = await _windowPicture(w, area);
+        } finally {
+          area.dispose();
+        }
+      } else {
+        image = area;
       }
-      if (x1 <= x0 || y1 <= y0 || c.viewportSize.isEmpty) {
-        throw const AgentRefusal('box is min x, min y, max x, max y.');
+    } else {
+      await _settle();
+      final boundary = _boundary(w, window: inputs['of'] == 'window');
+      if (boundary == null || !boundary.hasSize || boundary.size.isEmpty) {
+        throw const AgentRefusal('There is nothing to take a picture of.');
       }
-      final size = c.viewportSize;
-      final across = size.width / (x1 - x0), up = size.height / (y1 - y0);
-      c.lookAt(Offset((x0 + x1) / 2, (y0 + y1) / 2), across < up ? across : up);
+      image = await boundary.toImage(pixelRatio: _pictureScale(boundary.size));
     }
-    await _settle();
-    final boundary = _boundary(w, window: inputs['of'] == 'window');
-    if (boundary == null || !boundary.hasSize || boundary.size.isEmpty) {
-      throw const AgentRefusal('There is nothing to take a picture of.');
-    }
-    final ratio = _pictureScale(boundary.size);
-    final image = await boundary.toImage(pixelRatio: ratio);
     try {
       final png = await image.toByteData(format: ui.ImageByteFormat.png);
       return AgentAnswer({
         'width': image.width,
         'height': image.height,
+        if (inputs['of'] == 'window' && inputs.containsKey('box'))
+          'warning': _pointerWarning,
         ..._besides,
       }, picture: png!.buffer.asUint8List());
     } finally {
@@ -1104,7 +1426,9 @@ class AgentTools {
   (PartSource, RecognizedPart?) _part(CadViewController c, Object which) {
     final d = c.drawing;
     if (which is num) {
-      final e = _objects.index(c.entities)[which.toInt()];
+      if (which < 0) throw const AgentRefusal(_readOnlyId);
+      final id = _objectIds([which]).single;
+      final e = _objects.index(c.entities)[id];
       if (e == null) throw AgentRefusal('There is no object $which here.');
       if (partIn(d, [e]) case final part?) return (part, null);
       try {
@@ -1402,12 +1726,14 @@ class AgentTools {
           }
           if (c.can(SemanticsAction.tap)) screen.act(c, SemanticsAction.tap);
           await _settle();
+          _checkFocus();
           if (!AgentScreen.type(value)) {
             throw AgentRefusal('"${c.label}" can only be read.');
           }
           if (inputs['enter'] == true) {
             await _settle();
             _checkQuestion();
+            _checkFocus();
             AgentScreen.press('enter');
           }
         case 'increase' || 'decrease':
@@ -1471,6 +1797,7 @@ class AgentTools {
         AgentScreen.scroll(_window, at, Offset(0, by.toDouble()));
         return;
       }
+      if ((inputs['keys'] as List?)?.isNotEmpty ?? false) _checkFocus();
       await _pointAt(
         at,
         to: point('to'),
@@ -1505,6 +1832,13 @@ class AgentTools {
         'No file is wanted. Run the command first, such as _open.',
       );
     }
+    if (inputs.containsKey('window') &&
+        wanted.window != null &&
+        wanted.window != inputs['window']) {
+      throw const AgentRefusal(
+        'Choose the file in the window that asked for it.',
+      );
+    }
     final paths = [for (final p in inputs['paths'] as List) '$p'];
     if (await wanted.problem(paths) case final problem?) {
       throw AgentRefusal(problem);
@@ -1526,6 +1860,7 @@ class AgentTools {
     _checkQuestion();
     final here = await _controls();
     return _changing(here, () async {
+      _checkFocus();
       if (!AgentScreen.press('${inputs['key']}')) {
         throw AgentRefusal('There is no key ${inputs['key']}.');
       }
@@ -1549,7 +1884,7 @@ class AgentTools {
     if (!choosing) _checkQuestion();
     await act();
     final now = await _controls();
-    final shown = _access.window?.shownTab;
+    final shown = _chosen?.shownTab;
     final scale = _windowScale;
     final fresh = [
       for (final x in now)

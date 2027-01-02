@@ -571,6 +571,12 @@ desktop only.
   by typing, and gets back what was added, changed or refused. It can read the
   objects of the drawing with their sizes, and look at the drawing or the whole
   window.
+- It can choose a window for each call, read a block or layout without opening
+  it and take a picture of an area in plan or 3D without moving your view.
+- It can edit layers and set properties on several objects in one undo step.
+  It can also list the faces and edges of a part and use them by id in
+  commands such as FILLETEDGE, PRESSPULL and SMFLANGE. See the
+  [MCP tool calls](../doc/notes/agent-tools.md).
 - It can also use dialogs, panels, menus and pages, and click and drag in the
   view. Questions such as whether to discard changes are left to you.
 - What it does shows in the window as it happens, and is undone as usual.

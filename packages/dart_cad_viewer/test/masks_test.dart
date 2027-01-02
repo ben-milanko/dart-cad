@@ -3,7 +3,6 @@ import 'dart:ui' as ui;
 
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
-import 'package:dart_cad_viewer/src/cad_painter.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _p = CadEntityProps();

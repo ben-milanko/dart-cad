@@ -14,6 +14,8 @@ class FileRequest {
     this.suggested,
   });
 
+  late final int? window;
+
   /// To write to rather than to read.
   final bool save;
   final bool folder;
@@ -68,18 +70,19 @@ class FileRequest {
 /// a file, the agent gives its path, because it can't use those dialogs. For
 /// the person they are as ever.
 class AgentFiles extends FileSelectorPlatform {
-  AgentFiles._(this._system, this._agentActs);
+  AgentFiles._(this._system, this._agentActs, this._window);
 
   static AgentFiles? _installed;
 
   /// The dialog that waits for an agent.
   static FileRequest? get wanted => _installed?._wanted;
 
-  static void install(bool Function() agentActs) {
+  static void install(bool Function() agentActs, int? Function() window) {
     if (_installed != null) return;
     FileSelectorPlatform.instance = _installed = AgentFiles._(
       FileSelectorPlatform.instance,
       agentActs,
+      window,
     );
   }
 
@@ -102,10 +105,12 @@ class AgentFiles extends FileSelectorPlatform {
 
   final FileSelectorPlatform _system;
   final bool Function() _agentActs;
+  final int? Function() _window;
   FileRequest? _wanted;
 
   Future<List<String>> _ask(FileRequest request) {
     choose(const []);
+    request.window = _window();
     _wanted = request;
     return request._chosen.future;
   }
