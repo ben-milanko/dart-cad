@@ -116,15 +116,14 @@ extension _Entities on _Writer {
       case CadLine() || CadCircle() || CadArc() || CadFace():
         switch (e) {
           case CadLine():
-            _require(_point(e.start) && _point(e.end) && e.start != e.end);
+            _require(_point(e.start) && _point(e.end));
           case CadArc():
             _require(
               _point(e.center) &&
                   _direction(e.normal) &&
                   _valid(e.radius) &&
                   _valid(e.startAngle) &&
-                  _valid(e.endAngle) &&
-                  e.startAngle != e.endAngle,
+                  _valid(e.endAngle),
             );
           case CadCircle():
             _require(
@@ -182,19 +181,7 @@ extension _Entities on _Writer {
         return make(DwgType.solid);
       case CadPolyline():
         final vs = e.vertices;
-        _require(
-          vs.length >= 2 &&
-              vs
-                  .skip(1)
-                  .any(
-                    (v) =>
-                        v.x != vs.first.x ||
-                        v.y != vs.first.y ||
-                        v.z != vs.first.z,
-                  ) &&
-              e.constantWidth >= 0 &&
-              _direction(e.normal),
-        );
+        _require(vs.isNotEmpty && e.constantWidth >= 0 && _direction(e.normal));
         final bulges = vs.any((v) => v.bulge != 0);
         final widths = vs.any((v) => v.startWidth != 0 || v.endWidth != 0);
         _require(vs.every((v) => v.startWidth >= 0 && v.endWidth >= 0));
@@ -665,6 +652,14 @@ extension _Entities on _Writer {
         final style = base.withValues({
           41: e.arrowSize / base.scale,
           341: e.arrowBlock,
+          // The model stores the effective colour. A dimension style can
+          // override it on read, including for leaders from a multileader.
+          if (CadMultiLeader.colored(
+                e.props,
+                base.color(CadDimVar.lineColor),
+              ).color !=
+              e.props.color)
+            CadDimVar.lineColor: CadColor.byBlock,
         });
         return make(DwgType.leader)
           ..refs.pointer(0)

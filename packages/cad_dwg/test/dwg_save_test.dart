@@ -156,7 +156,7 @@ void main() {
       const props = CadEntityProps();
       final bad = CadDrawing(
         modelSpace: [
-          const CadLine(props, start: a, end: a),
+          const CadLine(props, start: a, end: CadVec3(double.infinity, 1)),
           const CadPoint(props, position: CadVec3(double.nan, 1)),
           const CadCircle(props, center: CadVec3(1e300, 1), radius: 4),
           const CadArc(
@@ -185,6 +185,54 @@ void main() {
       expect(readDwg(save.bytes).modelSpace, hasLength(1));
     },
   );
+  test('DWG keeps coincident geometry and single vertex polylines', () {
+    final drawing = sampleDrawing([
+      const CadLine(p, start: a, end: a),
+      const CadArc(p, center: b, radius: 4, startAngle: 1, endAngle: 1),
+      for (final is3d in [false, true])
+        for (final count in [1, 3])
+          CadPolyline(
+            p,
+            is3d: is3d,
+            vertices: List.filled(count, const CadPolylineVertex(1, 1)),
+          ),
+    ]);
+    final save = encodeDwg(drawing);
+    expect(save.unsaved, isEmpty);
+    final es = readDwg(save.bytes).modelSpace;
+    expect(es, hasLength(6));
+    expect((es.first as CadLine).end, a);
+    expect((es[1] as CadArc).endAngle, 1);
+    expect(es.whereType<CadPolyline>().map((e) => e.vertices.length), [
+      1,
+      3,
+      1,
+      3,
+    ]);
+  });
+
+  test(
+    'a leader keeps its own colour when the named style would override it',
+    () {
+      const red = CadIndexColor(1);
+      final drawing = CadDrawing(
+        dimStyles: {
+          'A': const CadDimStyle('A', {CadDimVar.lineColor: CadIndexColor(3)}),
+        },
+        modelSpace: [
+          const CadLeader(
+            CadEntityProps(color: red),
+            style: 'A',
+            vertices: [a, b],
+          ),
+        ],
+      );
+      final save = encodeDwg(drawing);
+      expect(readDwg(save.bytes).modelSpace.single.props.color, red);
+      expect(save.simplified, containsPair('DIMSTYLE', 1));
+    },
+  );
+
   test('lists losses inside sheets, blocks and tables', () {
     const props = CadEntityProps(
       layer: 'Missing',
