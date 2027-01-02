@@ -2818,4 +2818,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get dwgSolidFaces => 'Грани 3D-тел';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'Не удалось проверить пути к этим ссылкам в копии\n$names';
+  }
 }

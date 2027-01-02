@@ -786,5 +786,6 @@
   "dwgRenamed": "Elementy ze zmienioną nazwą",
   "dwgViewportLayers": "Ustawienia warstw rzutni",
   "dwgSolidEdges": "Bryły 3D zapisane tylko jako krawędzie",
-  "dwgSolidFaces": "Ściany brył 3D"
+  "dwgSolidFaces": "Ściany brył 3D",
+  "dwgCheckLinks": "Nie udało się sprawdzić tych ścieżek odniesień w kopii\n{names}"
 }

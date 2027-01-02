@@ -786,5 +786,6 @@
   "dwgRenamed": "重新命名的項目",
   "dwgViewportLayers": "視埠圖層設定",
   "dwgSolidEdges": "僅保留邊的 3D 實體",
-  "dwgSolidFaces": "3D 實體的面"
+  "dwgSolidFaces": "3D 實體的面",
+  "dwgCheckLinks": "無法驗證副本中的下列參考路徑\n{names}"
 }

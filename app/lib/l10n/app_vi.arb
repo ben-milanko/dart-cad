@@ -786,5 +786,6 @@
   "dwgRenamed": "Mục được đổi tên",
   "dwgViewportLayers": "Thiết lập lớp của khung nhìn",
   "dwgSolidEdges": "Khối 3D chỉ giữ lại các cạnh",
-  "dwgSolidFaces": "Các mặt của khối 3D"
+  "dwgSolidFaces": "Các mặt của khối 3D",
+  "dwgCheckLinks": "Không thể xác minh các đường dẫn tham chiếu này trong bản sao\n{names}"
 }

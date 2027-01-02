@@ -2779,6 +2779,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dwgSolidFaces => 'Faces of 3D solids';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'Could not verify these reference paths in the copy\n$names';
+  }
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -5552,6 +5557,11 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get dwgSolidFaces => 'Faces of 3D solids';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'Could not verify these reference paths in the copy\n$names';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -8325,4 +8335,9 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get dwgSolidFaces => 'Faces of 3D solids';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'Could not verify these reference paths in the copy\n$names';
+  }
 }

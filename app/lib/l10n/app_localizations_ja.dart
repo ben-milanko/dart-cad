@@ -2719,4 +2719,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dwgSolidFaces => '3D ソリッドの面';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'コピー内の次の参照パスを確認できませんでした\n$names';
+  }
 }

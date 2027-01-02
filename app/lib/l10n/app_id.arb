@@ -786,5 +786,6 @@
   "dwgRenamed": "Item yang diganti namanya",
   "dwgViewportLayers": "Pengaturan lapisan viewport",
   "dwgSolidEdges": "Objek padat 3D yang hanya disimpan rusuknya",
-  "dwgSolidFaces": "Sisi objek padat 3D"
+  "dwgSolidFaces": "Sisi objek padat 3D",
+  "dwgCheckLinks": "Jalur referensi ini tidak dapat diverifikasi dalam salinan\n{names}"
 }

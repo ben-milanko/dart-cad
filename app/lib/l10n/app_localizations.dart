@@ -4855,6 +4855,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Faces of 3D solids'**
   String get dwgSolidFaces;
+
+  /// After saving a DWG copy, list the external drawings whose paths could not be verified.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify these reference paths in the copy\n{names}'**
+  String dwgCheckLinks(String names);
 }
 
 class _AppLocalizationsDelegate

@@ -786,5 +786,6 @@
   "dwgRenamed": "名前が変わる項目",
   "dwgViewportLayers": "ビューポートの画層設定",
   "dwgSolidEdges": "エッジのみが保存される 3D ソリッド",
-  "dwgSolidFaces": "3D ソリッドの面"
+  "dwgSolidFaces": "3D ソリッドの面",
+  "dwgCheckLinks": "コピー内の次の参照パスを確認できませんでした\n{names}"
 }

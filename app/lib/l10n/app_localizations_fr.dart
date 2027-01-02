@@ -2805,4 +2805,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dwgSolidFaces => 'Faces des solides 3D';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'Impossible de vérifier ces chemins de référence dans la copie\n$names';
+  }
 }

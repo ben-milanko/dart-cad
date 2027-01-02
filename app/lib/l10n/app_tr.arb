@@ -786,5 +786,6 @@
   "dwgRenamed": "Yeniden adlandırılan öğeler",
   "dwgViewportLayers": "Görünüm penceresinin katman ayarları",
   "dwgSolidEdges": "Yalnızca kenarları kaydedilen 3B katılar",
-  "dwgSolidFaces": "3B katıların yüzleri"
+  "dwgSolidFaces": "3B katıların yüzleri",
+  "dwgCheckLinks": "Kopyadaki şu referans yolları doğrulanamadı\n{names}"
 }

@@ -2803,4 +2803,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dwgSolidFaces => 'Flächen von 3D-Volumenkörpern';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'Diese Referenzpfade in der Kopie konnten nicht geprüft werden\n$names';
+  }
 }

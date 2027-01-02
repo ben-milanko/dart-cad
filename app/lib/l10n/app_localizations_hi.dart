@@ -2785,4 +2785,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get dwgSolidFaces => '3D ठोस के फलक';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'कॉपी में इन संदर्भ पथों की पुष्टि नहीं हो सकी\n$names';
+  }
 }

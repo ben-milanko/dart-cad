@@ -2721,4 +2721,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get dwgSolidFaces => '3D 솔리드의 면';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return '사본에서 다음 참조 경로를 확인할 수 없습니다\n$names';
+  }
 }

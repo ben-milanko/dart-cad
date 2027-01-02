@@ -2817,4 +2817,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get dwgSolidFaces => 'Ściany brył 3D';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'Nie udało się sprawdzić tych ścieżek odniesień w kopii\n$names';
+  }
 }

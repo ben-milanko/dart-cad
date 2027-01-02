@@ -786,5 +786,6 @@
   "dwgRenamed": "Umbenannte Elemente",
   "dwgViewportLayers": "Layereinstellungen im Ansichtsfenster",
   "dwgSolidEdges": "3D-Volumenkörper, von denen nur die Kanten bleiben",
-  "dwgSolidFaces": "Flächen von 3D-Volumenkörpern"
+  "dwgSolidFaces": "Flächen von 3D-Volumenkörpern",
+  "dwgCheckLinks": "Diese Referenzpfade in der Kopie konnten nicht geprüft werden\n{names}"
 }

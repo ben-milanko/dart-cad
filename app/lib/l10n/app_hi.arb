@@ -786,5 +786,6 @@
   "dwgRenamed": "बदले गए नाम",
   "dwgViewportLayers": "व्यूपोर्ट की लेयर सेटिंग",
   "dwgSolidEdges": "3D ठोस जिनके सिर्फ़ किनारे सेव होंगे",
-  "dwgSolidFaces": "3D ठोस के फलक"
+  "dwgSolidFaces": "3D ठोस के फलक",
+  "dwgCheckLinks": "कॉपी में इन संदर्भ पथों की पुष्टि नहीं हो सकी\n{names}"
 }

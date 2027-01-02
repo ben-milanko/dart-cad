@@ -786,5 +786,6 @@
   "dwgRenamed": "이름이 바뀌는 항목",
   "dwgViewportLayers": "뷰포트 도면층 설정",
   "dwgSolidEdges": "모서리만 저장되는 3D 솔리드",
-  "dwgSolidFaces": "3D 솔리드의 면"
+  "dwgSolidFaces": "3D 솔리드의 면",
+  "dwgCheckLinks": "사본에서 다음 참조 경로를 확인할 수 없습니다\n{names}"
 }

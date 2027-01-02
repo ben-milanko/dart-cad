@@ -786,5 +786,6 @@
   "dwgRenamed": "Éléments renommés",
   "dwgViewportLayers": "Paramètres des calques de la fenêtre de présentation",
   "dwgSolidEdges": "Solides 3D dont seules les arêtes sont conservées",
-  "dwgSolidFaces": "Faces des solides 3D"
+  "dwgSolidFaces": "Faces des solides 3D",
+  "dwgCheckLinks": "Impossible de vérifier ces chemins de référence dans la copie\n{names}"
 }

@@ -786,5 +786,6 @@
   "dwgRenamed": "Hernoemde items",
   "dwgViewportLayers": "Laaginstellingen van het kijkvenster",
   "dwgSolidEdges": "3D-volumes waarvan alleen de randen blijven",
-  "dwgSolidFaces": "Vlakken van 3D-volumes"
+  "dwgSolidFaces": "Vlakken van 3D-volumes",
+  "dwgCheckLinks": "Deze verwijzingspaden in de kopie konden niet worden gecontroleerd\n{names}"
 }

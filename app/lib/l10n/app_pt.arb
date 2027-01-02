@@ -786,5 +786,6 @@
   "dwgRenamed": "Itens renomeados",
   "dwgViewportLayers": "Configurações de camada da janela de visualização",
   "dwgSolidEdges": "Sólidos 3D dos quais só as arestas são salvas",
-  "dwgSolidFaces": "Faces de sólidos 3D"
+  "dwgSolidFaces": "Faces de sólidos 3D",
+  "dwgCheckLinks": "Não foi possível verificar estes caminhos de referência na cópia\n{names}"
 }

@@ -2709,6 +2709,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dwgSolidFaces => '三维实体的面';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return '无法验证副本中的以下参照路径\n$names';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5412,4 +5417,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get dwgSolidFaces => '3D 實體的面';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return '無法驗證副本中的下列參考路徑\n$names';
+  }
 }

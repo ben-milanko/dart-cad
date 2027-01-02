@@ -2763,4 +2763,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get dwgSolidFaces => 'Các mặt của khối 3D';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'Không thể xác minh các đường dẫn tham chiếu này trong bản sao\n$names';
+  }
 }

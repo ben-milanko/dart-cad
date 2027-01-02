@@ -2777,4 +2777,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dwgSolidFaces => 'Sisi objek padat 3D';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'Jalur referensi ini tidak dapat diverifikasi dalam salinan\n$names';
+  }
 }

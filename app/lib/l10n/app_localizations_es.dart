@@ -2800,4 +2800,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dwgSolidFaces => 'Caras de sólidos 3D';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'No se pudieron comprobar estas rutas de referencia en la copia\n$names';
+  }
 }

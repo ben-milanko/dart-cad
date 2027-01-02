@@ -786,5 +786,6 @@
   "dwgRenamed": "Перейменовані елементи",
   "dwgViewportLayers": "Параметри шарів видового екрана",
   "dwgSolidEdges": "3D-тіла, від яких залишаться лише ребра",
-  "dwgSolidFaces": "Грані 3D-тіл"
+  "dwgSolidFaces": "Грані 3D-тіл",
+  "dwgCheckLinks": "Не вдалося перевірити шляхи до цих посилань у копії\n{names}"
 }

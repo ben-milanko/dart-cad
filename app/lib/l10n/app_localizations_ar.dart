@@ -2821,4 +2821,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dwgSolidFaces => 'أوجه المجسمات ثلاثية الأبعاد';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'تعذر التحقق من مسارات المراجع التالية في النسخة\n$names';
+  }
 }

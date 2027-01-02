@@ -2789,4 +2789,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dwgSolidFaces => 'Vlakken van 3D-volumes';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'Deze verwijzingspaden in de kopie konden niet worden gecontroleerd\n$names';
+  }
 }

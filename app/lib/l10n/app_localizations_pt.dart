@@ -2802,4 +2802,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get dwgSolidFaces => 'Faces de sólidos 3D';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'Não foi possível verificar estes caminhos de referência na cópia\n$names';
+  }
 }

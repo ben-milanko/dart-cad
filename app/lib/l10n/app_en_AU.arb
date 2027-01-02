@@ -786,5 +786,6 @@
   "dwgRenamed": "Renamed items",
   "dwgViewportLayers": "Viewport layer settings",
   "dwgSolidEdges": "3D solids kept as edges only",
-  "dwgSolidFaces": "Faces of 3D solids"
+  "dwgSolidFaces": "Faces of 3D solids",
+  "dwgCheckLinks": "Could not verify these reference paths in the copy\n{names}"
 }

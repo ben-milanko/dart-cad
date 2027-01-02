@@ -786,5 +786,6 @@
   "dwgRenamed": "Elementi rinominati",
   "dwgViewportLayers": "Impostazioni dei layer della finestra",
   "dwgSolidEdges": "Solidi 3D di cui restano solo gli spigoli",
-  "dwgSolidFaces": "Facce dei solidi 3D"
+  "dwgSolidFaces": "Facce dei solidi 3D",
+  "dwgCheckLinks": "Impossibile verificare questi percorsi dei riferimenti nella copia\n{names}"
 }

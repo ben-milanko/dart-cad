@@ -786,5 +786,6 @@
   "dwgRenamed": "Переименованные элементы",
   "dwgViewportLayers": "Настройки слоёв видового экрана",
   "dwgSolidEdges": "3D-тела, от которых останутся только рёбра",
-  "dwgSolidFaces": "Грани 3D-тел"
+  "dwgSolidFaces": "Грани 3D-тел",
+  "dwgCheckLinks": "Не удалось проверить пути к этим ссылкам в копии\n{names}"
 }

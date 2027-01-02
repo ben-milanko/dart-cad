@@ -2783,4 +2783,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dwgSolidFaces => '3B katıların yüzleri';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'Kopyadaki şu referans yolları doğrulanamadı\n$names';
+  }
 }

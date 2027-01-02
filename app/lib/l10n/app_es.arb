@@ -786,5 +786,6 @@
   "dwgRenamed": "Elementos renombrados",
   "dwgViewportLayers": "Ajustes de capa de la ventana gráfica",
   "dwgSolidEdges": "Sólidos 3D de los que solo se guardan las aristas",
-  "dwgSolidFaces": "Caras de sólidos 3D"
+  "dwgSolidFaces": "Caras de sólidos 3D",
+  "dwgCheckLinks": "No se pudieron comprobar estas rutas de referencia en la copia\n{names}"
 }

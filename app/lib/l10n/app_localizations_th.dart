@@ -2746,4 +2746,9 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get dwgSolidFaces => 'ผิวหน้าของวัตถุตัน 3 มิติ';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'ไม่สามารถตรวจสอบเส้นทางอ้างอิงเหล่านี้ในสำเนาได้\n$names';
+  }
 }
