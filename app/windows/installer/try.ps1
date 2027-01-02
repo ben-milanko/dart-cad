@@ -27,6 +27,21 @@ function Picture($name) {
 
 function Running { @(Get-Process dartcad -ErrorAction SilentlyContinue) }
 
+# WaitForExit also succeeds when the process crashes. Preserve the note
+# before restarting, since the next launch can consume it.
+function Close-DartCAD($stage) {
+  $process = (Running)[0]
+  Check ($process.CloseMainWindow()) "close requested after $stage"
+  Check ($process.WaitForExit(20000)) "closed after $stage"
+  $note = "$env:APPDATA\$company\DartCAD\crash-note.txt"
+  $crashed = Test-Path -LiteralPath $note
+  if ($crashed) {
+    Copy-Item -LiteralPath $note -Destination "$Pictures\$stage-crash-note.txt"
+  }
+  Check ($process.ExitCode -eq 0) "exit after $stage (code $($process.ExitCode))"
+  Check (!$crashed) "no crash note after $stage"
+}
+
 # Until the app remembers $file as open. It writes that down as it opens it.
 function WaitOpen($file) {
   $settings = "$env:APPDATA\$company\DartCAD\shared_preferences.json"
@@ -82,6 +97,11 @@ Start-Sleep 8
 Picture '1-first'
 Check ((Running).Count -eq 1) 'one is running'
 
+Close-DartCAD 'drawing'
+Start-Process $app "`"$one`""
+Start-Sleep 8
+Check ((Running).Count -eq 1) 'the drawing opens again'
+
 Start-Process $app "`"$two`""
 Check (WaitOpen 'second plan.dxf') 'a second drawing goes to the running app'
 Start-Sleep 5
@@ -101,17 +121,13 @@ Picture '4-part'
 Check ((Running).Count -eq 1) 'it still runs with a 3D view'
 
 # Nothing was changed, so it closes without asking.
-$process = (Running)[0]
-[void]$process.CloseMainWindow()
-Check ($process.WaitForExit(20000)) 'it closes'
+Close-DartCAD 'part'
 
 Start-Process $app
 Start-Sleep 10
 Picture '5-again'
 Check ((Running).Count -eq 1) 'it starts again with the same files'
-$process = (Running)[0]
-[void]$process.CloseMainWindow()
-Check ($process.WaitForExit(20000)) 'it closes again'
+Close-DartCAD 'restart'
 
 $remove = Start-Process "$env:LOCALAPPDATA\Programs\DartCAD\unins000.exe" '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
 Check ($remove.ExitCode -eq 0) 'it can be removed'
