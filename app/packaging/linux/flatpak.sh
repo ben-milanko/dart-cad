@@ -5,11 +5,15 @@
 set -euo pipefail
 app=dev.milanko.dartcad
 version=$(sed -n 's/^version: \([0-9.]*\)+.*/\1/p' pubspec.yaml)
-test "$version" = 0.2.0
+test -n "$version"
 archive="DartCAD-$version-linux-x64.tar.gz"
 dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
-if [[ $# == 1 ]]; then
+if [[ $# == 2 && $1 == --local ]]; then
+  # Same job, immediately after package.sh. Never trust an external run here.
+  test "$2" = "build/$archive"
+  cp -- "$2" "$dir/$archive"
+elif [[ $# == 1 ]]; then
   cp -- "$1/$archive" "$dir/$archive"
 elif [[ $# == 0 ]]; then
   curl -fLsS --retry 3 "https://github.com/ben-milanko/dart-cad/releases/download/v$version/$archive" -o "$dir/$archive"
@@ -17,9 +21,10 @@ else
   echo "Usage: $0 [portable-archive-directory]" >&2
   exit 2
 fi
-# For pinning it below.
-sha256sum "$dir/$archive"
-echo "2363f93190fd9bcf67b118439f3b95dacc020c5912cc00c965d273ca6684650c  $dir/$archive" | sha256sum -c -
+if [[ $# != 2 ]]; then
+  test "$version" = 0.2.0
+  echo "2363f93190fd9bcf67b118439f3b95dacc020c5912cc00c965d273ca6684650c  $dir/$archive" | sha256sum -c -
+fi
 flatpak build-init "$dir/app" "$app" org.gnome.Sdk org.gnome.Platform 50
 prefix="$dir/app/files"
 mkdir -p "$prefix/dartcad" "$prefix/bin" build

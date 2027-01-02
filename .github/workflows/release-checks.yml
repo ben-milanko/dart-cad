@@ -1,0 +1,85 @@
+name: Release checks
+on:
+  pull_request:
+    paths:
+      - .github/workflows/release-checks.yml
+      - .github/workflows/storeflight.yml
+      - .github/workflows/publish-pub.yml
+      - .github/workflows/windows.yml
+      - storeflight.yaml
+      - tool/release/**
+      - app/packaging/**
+      - doc/releasing.md
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: |
+          curl -fsSLo lint.tar.gz https://github.com/rhysd/actionlint/releases/download/v1.7.9/actionlint_1.7.9_linux_amd64.tar.gz
+          echo '233b280d05e100837f4af1433c7b40a5dcb306e3aa68fb4f17f8a7f45a7df7b4  lint.tar.gz' | sha256sum -c -
+          tar xzf lint.tar.gz actionlint
+          ./actionlint -shellcheck='' .github/workflows/{release-checks,storeflight,publish-pub,windows}.yml
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/policy"
+          source "$RUNNER_TEMP/policy/bin/activate"
+          python3 -m pip install PyYAML==6.0.3
+          python3 tool/release/generate.py --check
+          python3 -m unittest discover -v -s tool/release
+          for script in tool/release/*.sh app/packaging/linux/*.sh; do bash -n "$script"; done
+  archive:
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [macos, ios]
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        with:
+          channel: stable
+          flutter-version-file: .fvmrc
+      - run: flutter pub get --enforce-lockfile
+      - name: Build and inspect the unsigned archive
+        run: |
+          export REQUEST=$(awk '/^version:/ {print $2}' app/pubspec.yaml)
+          bash tool/release/apple.sh ${{ matrix.platform }} unsigned
+          git diff --exit-code
+  packages:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        with:
+          channel: stable
+          flutter-version-file: .fvmrc
+      - run: flutter pub get --enforce-lockfile
+      - if: runner.os == 'Linux'
+        run: |
+          export VERSION=$(awk -F'[ +]' '/^version:/ {print $2}' app/pubspec.yaml)
+          bash tool/release/linux.sh github
+          sudo snap install snapcraft --classic
+          sudo snap run --shell snapcraft -c '"$SNAP/bin/python" -c "from snapcraft.store import StoreClientCLI"'
+          (cd app/build/snap && sudo snapcraft pack --destructive-mode)
+      - if: runner.os == 'Windows'
+        run: |
+          $env:VERSION = (Select-String -Path app/pubspec.yaml -Pattern '^version: ([\d.]+)').Matches[0].Groups[1].Value
+          ./tool/release/msix.ps1
+          Set-Location $env:GITHUB_WORKSPACE
+          python -c "import sys,os; sys.path.insert(0,'tool/release'); import microsoft as m; m.verify_package(m.PACKAGE, os.environ['VERSION'])"

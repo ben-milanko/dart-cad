@@ -22,3 +22,8 @@ app/.secrets/
 *.p8
 *.p12
 *.mobileprovision
+*.provisionprofile
+*.pfx
+.storeflight/
+.storeflight-cli/
+__pycache__/

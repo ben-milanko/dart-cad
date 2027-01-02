@@ -1,0 +1,80 @@
+schema: 2
+app:
+  root: app
+  version_file: pubspec.yaml
+  require_clean_git: tracked
+  isolate_worktree: false
+  metadata: fastlane/metadata
+  release_notes: release-notes
+
+# CI builds in a fresh checkout before the upload credentials are available.
+build:
+  provider: flutter
+  artifacts:
+    ios: build/store/DartCAD.ipa
+    macos: build/store/DartCAD.pkg
+    windows: build/store/DartCAD.msix
+    android: build/app/outputs/bundle/release/app-release.aab
+    snap: build/store/dartcad.snap
+  provenance:
+    require_source_sha: true
+    require_artifact_digest: true
+
+ci:
+  provider: github_actions
+  workflow: .github/workflows/storeflight.yml
+  environment: storeflight-production
+  repository: ben-milanko/dart-cad
+  ref: main
+  cli:
+    repository: ben-milanko/storeflight
+    ref: e3a3734fe778149cd88218af73385f12902b6ef5
+    ssh_key_secret: STOREFLIGHT_DEPLOY_KEY
+
+profiles:
+  production:
+    # Only the notes and settings verifier may commit a Microsoft draft.
+    until: upload
+    wait: true
+    destinations:
+      apple:
+        release_listing_policy: preserve
+        protect_product_page_tests: true
+        bundle_id_ios: dev.milanko.dartcad
+        bundle_id_macos: dev.milanko.dartcad
+        platforms: [ios, macos]
+        submit_for_review: true
+        release_after_approval: automatic
+        credentials:
+          key_id: env:ASC_API_KEY_ID
+          issuer_id: env:ASC_API_ISSUER_ID
+          private_key: env:ASC_API_KEY_P8
+      google_play:
+        release_listing_policy: preserve
+        package: dev.milanko.dartcad
+        track: production
+        release_status: completed
+        send_for_review: true
+        on_existing_review: error
+        managed_publishing: false
+        allow_standard_publishing: true
+        credentials:
+          service_account: env:PLAY_STORE_SERVICE_ACCOUNT_JSON
+      microsoft_store:
+        product_id: 9P7H4ZJNW8ZP
+        package_version: '{version}.0'
+        replace_packages: true
+        submit_for_review: false
+        credentials:
+          tenant_id: env:MSSTORE_TENANT_ID
+          seller_id: env:MSSTORE_SELLER_ID
+          client_id: env:MSSTORE_CLIENT_ID
+          certificate: env:MSSTORE_CERTIFICATE_BASE64
+          certificate_password: env:MSSTORE_CERTIFICATE_PASSWORD
+      snap:
+        name: dartcad
+        channels: [latest/stable]
+        publish: true
+        stop_after_store_acceptance: true
+        credentials:
+          store_credentials: env:SNAPCRAFT_STORE_CREDENTIALS
