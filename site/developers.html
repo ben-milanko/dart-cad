@@ -6,14 +6,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DWG, DXF and DGN for Dart and Flutter: the dart-cad packages | DartCAD</title>
   <meta name="description"
-    content="Pure-Dart readers for AutoCAD DWG and DXF and MicroStation DGN, a DXF writer, an editing engine and a Flutter CAD viewer. No native libraries; runs on every Flutter platform and the web." />
+    content="Pure-Dart readers for AutoCAD DWG and DXF and MicroStation DGN, DXF and DWG writers, an editing engine and a Flutter CAD viewer. No native libraries; runs on every Flutter platform and the web." />
   <link rel="canonical" href="https://dart-cad.com/developers" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="DartCAD" />
   <meta property="og:url" content="https://dart-cad.com/developers" />
   <meta property="og:title" content="DWG, DXF and DGN for Dart and Flutter: the dart-cad packages" />
   <meta property="og:description"
-    content="Pure-Dart readers for AutoCAD DWG and DXF and MicroStation DGN, a DXF writer, an editing engine and a Flutter CAD viewer. No native libraries." />
+    content="Pure-Dart readers for AutoCAD DWG and DXF and MicroStation DGN, DXF and DWG writers, an editing engine and a Flutter CAD viewer. No native libraries." />
   <meta property="og:image" content="https://dart-cad.com/assets/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://dart-cad.com/assets/og-image.png" />
@@ -34,7 +34,7 @@
     "@context": "https://schema.org",
     "@type": "SoftwareSourceCode",
     "name": "dart-cad",
-    "description": "Pure-Dart readers for AutoCAD DWG and DXF and MicroStation DGN, an AutoCAD 2000 DXF writer, an editing engine and a Flutter CAD viewer.",
+    "description": "Pure-Dart readers for AutoCAD DWG and DXF and MicroStation DGN, AutoCAD 2000 DXF and DWG writers, an editing engine and a Flutter CAD viewer.",
     "codeRepository": "https://github.com/ben-milanko/dart-cad",
     "programmingLanguage": "Dart",
     "license": "https://www.apache.org/licenses/LICENSE-2.0",
@@ -102,7 +102,7 @@
     <p class="eyebrow">Developers</p>
     <h1>DWG, DXF and DGN for Dart and Flutter</h1>
     <p class="lede"><strong>dart-cad</strong> is the open-source engine behind DartCAD: readers for AutoCAD DWG and DXF and
-      MicroStation DGN, an AutoCAD 2000 DXF writer, an editing engine and a Flutter viewer. It is written in Dart from
+      MicroStation DGN, AutoCAD 2000 DXF and DWG writers, an editing engine and a Flutter viewer. It is written in Dart from
       the file format specifications. There is no ODA SDK, no native library and no platform channel, so the same code
       runs on iOS, Android, macOS, Windows, Linux and the web, and everything below the viewer also runs on the Dart VM
       for command-line tools and servers.</p>
@@ -131,7 +131,7 @@
         <thead><tr><th>Package</th><th>Role</th></tr></thead>
         <tbody>
           <tr><td><a href="https://pub.dev/packages/cad_model"><code>cad_model</code></a></td><td>Format-neutral drawing model: entities, layers, blocks, linetypes, text styles, colour tables, units and layouts. Also format detection (<code>sniffCadFormat</code>).</td></tr>
-          <tr><td><a href="https://pub.dev/packages/cad_dwg"><code>cad_dwg</code></a></td><td>DWG reader, R13 to 2018 (<code>AC1012</code>–<code>AC1032</code>): <code>readDwg(bytes)</code>.</td></tr>
+          <tr><td><a href="https://pub.dev/packages/cad_dwg"><code>cad_dwg</code></a></td><td>DWG reader, R13 to 2018 (<code>AC1012</code>–<code>AC1032</code>): <code>readDwg(bytes)</code>. Write AutoCAD 2000 copies with <code>encodeDwg(drawing)</code>.</td></tr>
           <tr><td><a href="https://pub.dev/packages/cad_dgn"><code>cad_dgn</code></a></td><td>DGN reader, V7 (ISFF) and V8, including sheet models and reference attachments: <code>readDgn(bytes, references: …)</code>.</td></tr>
           <tr><td><a href="https://pub.dev/packages/cad_dxf"><code>cad_dxf</code></a></td><td>DXF reader (ASCII R12 to 2018, and binary) and AutoCAD 2000 (<code>AC1015</code>) writer: <code>readDxf</code>, <code>writeDxf</code>, <code>encodeDxf</code>.</td></tr>
           <tr><td><a href="https://pub.dev/packages/cad_graphics"><code>cad_graphics</code></a></td><td>Drawing to display list: block and cell expansion, ByLayer/ByBlock resolution, linetypes, hatches, curve tessellation and extents. Each primitive remembers the entity it came from.</td></tr>
@@ -274,7 +274,7 @@
       <li>Model space and paper-space layouts with their viewports, hatches, dashed and custom linetypes, and lineweights.</li>
       <li>Editing: the AutoCAD-style draw and modify commands, selection, grips, object snaps and undo.</li>
     </ul>
-    <p>Use DXF to exchange edits. A drawing opened from DGN V8 can also save supported changes back into its original format. Keep the original and check the result, as this has not been verified in MicroStation. DWG output, pre-R13 DWG input and DGN V7 output are unsupported.</p>
+    <p>Save a copy as DXF or DWG (AutoCAD 2000). Before saving a DWG, DartCAD lists what could be lost. Keep the original. Inspect <code>DwgSave.unsaved</code> and <code>DwgSave.simplified</code> along with the drawing’s import diagnostics. A drawing opened from DGN V8 can also save supported changes back into its original format. Keep the original and check the result, as this has not been verified in MicroStation. Pre-R13 DWG input and DGN V7 output are unsupported.</p>
 
     <h2 id="verification">How it's checked</h2>
     <p>The readers are written from the ODA's <em>Open Design Specification for .dwg files</em> and the Bentley ISFF
@@ -287,7 +287,7 @@
     <h2 id="app">The DartCAD app</h2>
     <p>The app in <a href="https://github.com/ben-milanko/dart-cad/tree/main/app" target="_blank" rel="noopener"><code>app/</code></a>
       puts the packages together for desktop, mobile and the web: start screen, command line, tool palette, properties
-      and layers, and saving as DXF. It is a good reference for wiring up <code>CadView</code>. See the
+      and layers, and saving DXF or DWG copies. It is a good reference for wiring up <code>CadView</code>. See the
       <a href="/support#shortcuts">commands and shortcuts</a>.</p>
 
     <hr class="rule" />

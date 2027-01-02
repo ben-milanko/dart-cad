@@ -1,7 +1,7 @@
 {
   "name": "DartCAD",
   "short_name": "DartCAD",
-  "description": "Open DWG, DXF and DGN drawings. Edit and save as DXF.",
+  "description": "Open DWG, DXF and DGN drawings. Edit and save as DXF or DWG.",
   "icons": [
     { "src": "/assets/icon-192.png", "type": "image/png", "sizes": "192x192" },
     { "src": "/assets/icon-512.png", "type": "image/png", "sizes": "512x512" },

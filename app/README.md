@@ -2,7 +2,9 @@
 
 The app for dart-cad: opens and edits AutoCAD DWG (R13–2018) and DXF
 (R12–2018) and MicroStation DGN (V7 and V8) drawings, and imports PDFs, on macOS, Windows,
-Linux, iOS, Android and the web. Save AutoCAD 2000 DXF or DWG copies, or save supported edits to DGN V8.
+Linux, iOS, Android and the web. Save a copy as DXF or DWG (AutoCAD 2000).
+Before saving a DWG, DartCAD lists what could be lost. Keep the original.
+You can also save supported edits to DGN V8.
 
 ## Parts from other programs
 
