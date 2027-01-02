@@ -1443,7 +1443,8 @@ void main() {
 
       await a.run('_save');
       await t.tap(find.text('Overwrite'));
-      await drain(t);
+      // The session marks this revision saved only after the write completes.
+      await waitUntil(t, () => !a.c.session.dirty);
       expect(File(path).readAsBytesSync(), isNot(original));
 
       // The person's own save isn't asked about.
@@ -1457,7 +1458,7 @@ void main() {
       await t.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
       await t.sendKeyEvent(LogicalKeyboardKey.keyS);
       await t.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
-      await drain(t);
+      await waitUntil(t, () => !a.c.session.dirty);
       expect(shared.agents.question, isNull);
       expect(File(path).readAsBytesSync(), isNot(saved));
       await t.runAsync(() => shared.agents.turn(false));
@@ -1503,7 +1504,7 @@ void main() {
       final saved = await choose([copy]);
       expect(saved.json, isNot(contains('waiting_for_the_person')));
       expect(saved.json['notices'], contains(contains('b.dxf')));
-      await drain(t);
+      await waitUntil(t, File('$copy.dxf').existsSync);
       expect(File('$copy.dxf').existsSync(), isTrue);
 
       final before = File(path).readAsBytesSync();
