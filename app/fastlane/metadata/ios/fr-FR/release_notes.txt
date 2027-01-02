@@ -2,4 +2,4 @@ Enregistrez une copie au format DXF ou DWG (AutoCAD 2000). Avant l’enregistrem
 
 Après un plantage, DartCAD peut afficher une courte note au prochain démarrage. Elle ne part que si vous appuyez sur Envoyer. Sur téléphone, touchez le crayon pour ouvrir les outils de dessin. La pièce de tôlerie remplace désormais son esquisse.
 
-Sur Mac, un agent IA connecté peut sélectionner des faces et des arêtes, lire et modifier les calques et les propriétés et capturer une partie du dessin. L’accès reste désactivé tant que vous ne l’activez pas.
+Sur Mac, un agent IA connecté peut sélectionner des faces et des arêtes, lire et modifier les calques et les propriétés et capturer une partie du dessin. L’accès reste désactivé tant que vous ne l’activez pas. L’agent peut lancer l’enregistrement en DWG, mais vous seul pouvez le confirmer.

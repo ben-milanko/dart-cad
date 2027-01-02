@@ -2,4 +2,4 @@ Guarda una copia en DXF o DWG (AutoCAD 2000). Antes de guardar en DWG, DartCAD e
 
 Tras un cierre inesperado, DartCAD puede mostrar una nota breve al volver a abrirse. Solo la envía si pulsas Enviar. En el teléfono, toca el lápiz para ver las herramientas de dibujo. La pieza de chapa ahora sustituye a su boceto.
 
-En Mac, un agente de IA conectado puede seleccionar caras y aristas, consultar y modificar capas y propiedades y capturar parte del dibujo. El acceso está desactivado hasta que lo actives.
+En Mac, un agente de IA conectado puede seleccionar caras y aristas, consultar y modificar capas y propiedades y capturar parte del dibujo. El acceso está desactivado hasta que lo actives. El agente puede iniciar el guardado en DWG, pero solo tú puedes confirmarlo.

@@ -2,4 +2,4 @@ Zapisz kopię jako DXF lub DWG (AutoCAD 2000). Przed zapisem DWG DartCAD wyświe
 
 Po awarii przy kolejnym uruchomieniu DartCAD może wyświetlić krótką notatkę. Wyśle ją tylko po naciśnięciu przycisku Wyślij. Na telefonie dotknij ołówka, aby otworzyć narzędzia do rysowania. Część z blachy zastępuje teraz swój szkic.
 
-Na Macu połączony agent AI może wybierać ściany i krawędzie, odczytywać i zmieniać warstwy oraz właściwości i robić zdjęcia fragmentu rysunku. Dostęp jest wyłączony, dopóki go nie włączysz.
+Na Macu połączony agent AI może wybierać ściany i krawędzie, odczytywać i zmieniać warstwy oraz właściwości i robić zdjęcia fragmentu rysunku. Dostęp jest wyłączony, dopóki go nie włączysz. Agent może rozpocząć zapis w formacie DWG, ale tylko Ty możesz go zatwierdzić.

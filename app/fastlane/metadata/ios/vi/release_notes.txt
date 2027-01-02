@@ -2,4 +2,4 @@ Lưu bản sao dưới dạng DXF hoặc DWG (AutoCAD 2000). Trước khi lưu D
 
 Sau khi gặp sự cố, DartCAD có thể hiện ghi chú ngắn vào lần mở tiếp theo. Ghi chú chỉ được gửi khi bạn nhấn Gửi. Trên điện thoại, chạm vào bút chì để mở công cụ vẽ. Chi tiết kim loại tấm giờ thay thế bản phác thảo.
 
-Trên Mac, tác nhân AI đã kết nối có thể chọn mặt và cạnh, đọc và thay đổi lớp và thuộc tính, cũng như chụp một phần bản vẽ. Quyền truy cập mặc định tắt cho đến khi bạn bật.
+Trên Mac, tác nhân AI đã kết nối có thể chọn mặt và cạnh, đọc và thay đổi lớp và thuộc tính, cũng như chụp một phần bản vẽ. Quyền truy cập mặc định tắt cho đến khi bạn bật. Tác nhân có thể bắt đầu lưu dưới dạng DWG, nhưng chỉ bạn mới có thể xác nhận việc lưu.

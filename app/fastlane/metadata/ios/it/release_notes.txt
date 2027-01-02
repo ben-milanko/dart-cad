@@ -2,4 +2,4 @@ Salva una copia in DXF o DWG (AutoCAD 2000). Prima di salvare in DWG, DartCAD el
 
 Dopo una chiusura imprevista, DartCAD può mostrare una breve nota alla riapertura. La invia solo se premi Invia. Sul telefono, tocca la matita per aprire gli strumenti di disegno. La parte in lamiera ora sostituisce il suo schizzo.
 
-Su Mac, un agente IA connesso può selezionare facce e spigoli, leggere e modificare layer e proprietà e acquisire immagini di una parte del disegno. L’accesso resta disattivato finché non lo abiliti.
+Su Mac, un agente IA connesso può selezionare facce e spigoli, leggere e modificare layer e proprietà e acquisire immagini di una parte del disegno. L’accesso resta disattivato finché non lo abiliti. L’agente può avviare il salvataggio in DWG, ma solo tu puoi confermarlo.

@@ -11,6 +11,8 @@ done or tried.
   clipping, associations, scans and native solid history can be lost.
   Before saving, DartCAD lists known losses with counts. Keep the original
   and check the copy in the receiving program.
+  In the Linux app, **File → Save as DWG** saved a copy. An AI agent also
+  started the command and had to wait for the user to confirm the save.
   Synthetic samples opened in `dwgread`, ACadSharp and GDAL (after fixing
   the end of the header variables). GDAL only exposes a subset of model
   geometry and text. These files have not been opened or

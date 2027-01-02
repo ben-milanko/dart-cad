@@ -2,4 +2,4 @@ Sla een kopie op als DXF of DWG (AutoCAD 2000). Voordat je een DWG opslaat, laat
 
 Na een crash kan DartCAD bij de volgende start een korte melding tonen. Die wordt alleen verstuurd als je op Verzenden drukt. Tik op je telefoon op het potlood voor de tekengereedschappen. Een plaatwerkonderdeel vervangt nu de schets.
 
-Op de Mac kan een gekoppelde AI-agent vlakken en randen selecteren, lagen en eigenschappen lezen en wijzigen en een deel van de tekening vastleggen. Toegang staat uit totdat je die inschakelt.
+Op de Mac kan een gekoppelde AI-agent vlakken en randen selecteren, lagen en eigenschappen lezen en wijzigen en een deel van de tekening vastleggen. Toegang staat uit totdat je die inschakelt. De agent kan Opslaan als DWG starten, maar alleen jij kunt het opslaan bevestigen.

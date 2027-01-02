@@ -2,4 +2,4 @@ Save a copy as DXF or DWG (AutoCAD 2000). Before saving a DWG, DartCAD lists wha
 
 After a crash, DartCAD can show a short note the next time it opens. It sends the note only if you press Send. On a phone, tap the pencil for drawing tools. A sheet metal part now replaces its sketch.
 
-On Mac, a connected AI agent can pick faces and edges, read and change layers and properties, and take pictures of part of a drawing. Agent access is off until you turn it on.
+On Mac, a connected AI agent can pick faces and edges, read and change layers and properties, and take pictures of part of a drawing. Agent access is off until you turn it on. An agent can start Save as DWG, but only you can confirm the save.

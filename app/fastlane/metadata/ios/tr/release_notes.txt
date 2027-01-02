@@ -2,4 +2,4 @@ Bir kopyayı DXF veya DWG (AutoCAD 2000) olarak kaydedin. DartCAD, DWG olarak ka
 
 Çökmeden sonraki ilk açılışta DartCAD kısa bir not gösterebilir. Not yalnızca Gönder’e basarsanız gönderilir. Telefonda çizim araçları için kaleme dokunun. Sac metal parça artık eskizinin yerini alır.
 
-Mac’te bağlı bir yapay zekâ aracısı yüzleri ve kenarları seçebilir, katmanları ve özellikleri okuyup değiştirebilir ve çizimin bir kısmının görüntüsünü alabilir. Siz açana kadar erişim kapalıdır.
+Mac’te bağlı bir yapay zekâ aracısı yüzleri ve kenarları seçebilir, katmanları ve özellikleri okuyup değiştirebilir ve çizimin bir kısmının görüntüsünü alabilir. Siz açana kadar erişim kapalıdır. Aracı DWG olarak kaydetmeyi başlatabilir, ancak kaydı yalnızca siz onaylayabilirsiniz.

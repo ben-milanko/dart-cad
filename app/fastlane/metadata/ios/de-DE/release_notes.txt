@@ -2,4 +2,4 @@ Speichern Sie eine Kopie als DXF oder DWG (AutoCAD 2000). Vor dem Speichern als 
 
 Nach einem Absturz kann DartCAD beim nächsten Start eine kurze Meldung anzeigen. Sie wird nur gesendet, wenn Sie auf „Senden“ tippen. Auf dem Handy öffnet der Stift die Zeichenwerkzeuge. Ein Blechteil ersetzt nun seine Skizze.
 
-Auf dem Mac kann ein verbundener KI-Agent Flächen und Kanten auswählen, Layer und Eigenschaften lesen und ändern sowie Zeichnungsausschnitte aufnehmen. Sie müssen den Zugriff zuerst aktivieren.
+Auf dem Mac kann ein verbundener KI-Agent Flächen und Kanten auswählen, Layer und Eigenschaften lesen und ändern sowie Zeichnungsausschnitte aufnehmen. Sie müssen den Zugriff zuerst aktivieren. Der Agent kann „Als DWG speichern“ starten. Nur Sie können das Speichern bestätigen.

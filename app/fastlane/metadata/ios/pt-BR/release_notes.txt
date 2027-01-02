@@ -2,4 +2,4 @@ Salve uma cópia em DXF ou DWG (AutoCAD 2000). Antes de salvar em DWG, o DartCAD
 
 Após uma falha, o DartCAD pode mostrar uma breve nota na próxima vez que abrir. A nota só é enviada se você tocar em Enviar. No celular, toque no lápis para abrir as ferramentas de desenho. A peça de chapa metálica agora substitui seu esboço.
 
-No Mac, um agente de IA conectado pode selecionar faces e arestas, ler e alterar camadas e propriedades e capturar imagens de parte do desenho. O acesso fica desativado até você ativá-lo.
+No Mac, um agente de IA conectado pode selecionar faces e arestas, ler e alterar camadas e propriedades e capturar imagens de parte do desenho. O acesso fica desativado até você ativá-lo. O agente pode iniciar o salvamento em DWG, mas só você pode confirmá-lo.
