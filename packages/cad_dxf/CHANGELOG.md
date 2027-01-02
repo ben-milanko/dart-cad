@@ -1,3 +1,7 @@
+## 0.1.2
+
+- Use the shared table names and sheet view conversion from cad_model, keeping DXF header settings for sheet viewports.
+
 ## 0.1.1
 
 - Read DXF tags as a stream and write ASCII bytes directly, reducing temporary allocations when opening and saving drawings.

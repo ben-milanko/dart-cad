@@ -1,3 +1,7 @@
+## 0.1.2
+
+- Reduce allocations when finding markers, straightening paper drawings and fitting lines and arcs to traced strokes.
+
 ## 0.1.1
 
 - Point the source and issue tracker links to the public DartCAD repository.

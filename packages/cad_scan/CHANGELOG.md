@@ -1,3 +1,7 @@
+## 0.1.2
+
+- Speed up reading scans, finding flat surfaces and slicing meshes by reusing buffers and working directly with coordinates.
+
 ## 0.1.1
 
 - Point the source and issue tracker links to the public DartCAD repository.

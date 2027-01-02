@@ -1,3 +1,7 @@
+## 0.1.2
+
+- Batch part edges in 2D views and index their vertices for snapping. CadSegments.ofPart distinguishes them from hatch lines.
+
 ## 0.1.1
 
 - Speed up CPU rendering, point picking, section cuts and shaded 2D views.

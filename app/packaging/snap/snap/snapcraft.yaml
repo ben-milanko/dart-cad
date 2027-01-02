@@ -1,11 +1,13 @@
 name: dartcad
 base: core24
-version: '0.1.2'
+version: '0.2.0'
 title: DartCAD
 summary: View and edit CAD drawings and design sheet metal parts
 description: |
   Open DWG, DXF and DGN drawings. Check dimensions, edit layers, create
-  3D parts and export DXF files. Process drawings locally with no account.
+  3D parts and save a copy as DXF or DWG (AutoCAD 2000). Before saving
+  a DWG, DartCAD lists what could be lost. Keep the original.
+  Your drawings are never uploaded. No account required.
 license: Apache-2.0
 website: https://dart-cad.com
 contact: https://dart-cad.com/support

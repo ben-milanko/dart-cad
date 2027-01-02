@@ -1,3 +1,7 @@
+## 0.1.2
+
+- Pass `sources` to `outlinesOf` to find which entities closed each loop, including reversed segments and excluding unused runs.
+
 ## 0.1.1
 
 - Speed up meshing, projection, self-intersection checks and STEP parsing.
