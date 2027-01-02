@@ -41,7 +41,8 @@ const _root = 11,
     _plots = 16,
     _standardMline = 17,
     _appId = 18,
-    _active = 19;
+    _active = 19,
+    _normalPlot = 20;
 
 bool _valid(double v) => v.abs() < 1e20;
 bool _point(CadVec3 v) => _valid(v.x) && _valid(v.y) && _valid(v.z);
@@ -113,7 +114,7 @@ class _Writer {
   }
 
   void reduce(String kind) => simplified[kind] = (simplified[kind] ?? 0) + 1;
-  int next = 20;
+  int next = 21;
   final objects = <int, Uint8List>{};
   void put(R15Object o) => objects[o.id] = o.finish();
   late final layers = _Table<CadLayer>(this),

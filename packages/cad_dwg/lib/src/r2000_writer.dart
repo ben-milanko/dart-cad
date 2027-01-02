@@ -146,6 +146,41 @@ const _preview = [
 ];
 List<int> _end(List<int> s) => [for (final b in s) b ^ 255];
 
+const r15DefaultDictionary = 500, r15Placeholder = 501, r15Layout = 502;
+const _maintenance = 6;
+
+/// ODA ch. 27. A fresh copy has one save and no elapsed or calendar
+/// timestamps, matching TDCREATE and TDUPDATE in the main header.
+Uint8List _auxiliary(int seed) {
+  final w = BitWriter()
+    ..bytes([0xff, 0x77, 1])
+    ..rs(23)
+    ..rs(_maintenance)
+    ..rl(1)
+    ..rl(-1)
+    ..rs(1)
+    ..rs(0)
+    ..rl(0);
+  for (var i = 0; i < 2; i++) {
+    w
+      ..rs(23)
+      ..rs(_maintenance);
+  }
+  for (final n in [5, 0x893, 5, 0x893, 0, 1]) {
+    w.rs(n);
+  }
+  w
+    ..bytes(Uint8List(5 * 4 + 2 * 8))
+    ..rl(seed < 0x7fffffff ? seed : -1)
+    ..rl(0)
+    ..rs(0)
+    ..rs(1)
+    ..bytes(Uint8List(3 * 4))
+    ..rl(1)
+    ..bytes(Uint8List(4 * 4));
+  return w.toBytes();
+}
+
 /// ODA chapters 3, 9–11 and 22–26. Write in handle order so even a
 /// sequential reader encounters vertices and attributes in their chains.
 Uint8List r15File(
@@ -154,7 +189,7 @@ Uint8List r15File(
   List<int> handles,
   bool metric,
 ) {
-  const start = 25 + 5 * 9 + 2 + 16;
+  const start = 25 + 6 * 9 + 2 + 16;
   final body = BytesBuilder(copy: false);
   int here() => start + body.length;
   final sections = <(int, int)>[];
@@ -173,18 +208,31 @@ Uint8List r15File(
       ..add(_end(sentinel));
   }
 
+  // In R2000 the sixth locator points just past the file header.
+  final aux = _auxiliary(handles.first);
+  body.add(aux);
+  final preview = here();
+  body
+    ..add(_preview)
+    ..add([5, 0, 0, 0, 0])
+    ..add(_end(_preview));
   section(_header, variables);
-  section(
-    _classes,
-    BitWriter()
-      ..bs(500)
+  final classes = BitWriter();
+  for (final (number, cpp, dxf) in const [
+    (r15DefaultDictionary, 'AcDbDictionaryWithDefault', 'ACDBDICTIONARYWDFLT'),
+    (r15Placeholder, 'AcDbPlaceHolder', 'ACDBPLACEHOLDER'),
+    (r15Layout, 'AcDbLayout', 'LAYOUT'),
+  ]) {
+    classes
+      ..bs(number)
       ..bs(0)
-      ..tv('ObjectDBX Classes')
-      ..tv('AcDbLayout')
-      ..tv('LAYOUT')
+      ..tv('AutoCAD 2000')
+      ..tv(cpp)
+      ..tv(dxf)
       ..bit(false)
-      ..bs(0x1f3),
-  );
+      ..bs(0x1f3);
+  }
+  section(_classes, classes);
   body.add(Uint8List(0x200));
   final first = here();
   final map = BytesBuilder(copy: false);
@@ -263,17 +311,20 @@ Uint8List r15File(
           ]))
         .toBytes(),
   );
-  sections.add((here(), 4));
-  body.add([0, 0, metric ? 1 : 0, 0]);
+  // The template follows the second header. As in R2000 files, only
+  // the primary locator has its final address.
+  sections
+    ..add((0, 0))
+    ..add((start, aux.length));
 
-  final version = [...'AC1015'.codeUnits, 0, 0, 0, 0, 0, 0, 1];
+  final version = [...'AC1015'.codeUnits, 0, 0, 0, 0, 0, _maintenance, 1];
   // R15 files repeat the version bytes and store a locator count. The
   // example in chapter 26 stops at R14 with four fixed locators.
   final second = BitWriter()
     ..rl(0)
     ..bl(here())
     ..bytes(version)
-    ..bs(23)
+    ..bs(23 | (_maintenance << 8))
     ..rs(30)
     ..bs(sections.length);
   for (final (i, (pos, len)) in sections.indexed) {
@@ -300,11 +351,13 @@ Uint8List r15File(
     ..add(_withCrc(second))
     ..add(Uint8List(8))
     ..add(_end(_second));
+  sections[4] = (here(), 4);
+  body.add([0, 0, metric ? 1 : 0, 0]);
   final head = BitWriter()
     ..bytes(version)
-    ..rl(here())
+    ..rl(preview)
     ..rc(23)
-    ..rc(0)
+    ..rc(_maintenance)
     ..rs(30)
     ..rl(sections.length);
   for (final (i, (pos, len)) in sections.indexed) {
@@ -314,7 +367,7 @@ Uint8List r15File(
       ..rl(len);
   }
   head
-    ..rs(dwgCrc16(head.toBytes(), 0) ^ 0x3cc4)
+    ..rs(dwgCrc16(head.toBytes(), 0) ^ 0x8461)
     ..bytes([
       0x95,
       0xa0,
@@ -333,10 +386,6 @@ Uint8List r15File(
       0x4d,
       0,
     ]);
-  body
-    ..add(_preview)
-    ..add([5, 0, 0, 0, 0])
-    ..add(_end(_preview));
   return (BytesBuilder(copy: false)
         ..add(head.toBytes())
         ..add(body.takeBytes()))

@@ -340,6 +340,8 @@ class DwgObjectReader {
       'LWPOLYLINE' => DwgType.lwpolyline,
       'HATCH' => DwgType.hatch,
       'LAYOUT' => DwgType.layout,
+      'ACDBDICTIONARYWDFLT' => DwgType.dictionary,
+      'ACDBPLACEHOLDER' => 0x50,
       'MULTILEADER' || 'MLEADER' => DwgType.multileader,
       'ACAD_TABLE' => DwgType.table,
       'IMAGE' => DwgType.image,

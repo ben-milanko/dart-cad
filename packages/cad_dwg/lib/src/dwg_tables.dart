@@ -82,15 +82,24 @@ extension _Tables on _Writer {
     put(o);
   }
 
-  void dict(int id, int owner, Map<String, int> items, {bool hard = false}) {
-    final o = R15Object(id, DwgType.dictionary)
-      ..object(owner, reactor: owner == _root);
+  void dict(
+    int id,
+    int owner,
+    Map<String, int> items, {
+    bool hard = false,
+    int? defaultEntry,
+  }) {
+    final o = R15Object(
+      id,
+      defaultEntry == null ? DwgType.dictionary : r15DefaultDictionary,
+    )..object(owner, reactor: owner == _root);
     o.data
       ..bl(items.length)
       ..bs(1)
       ..rc(hard ? 1 : 0);
     items.keys.forEach(o.data.tv);
     items.values.forEach(hard ? o.refs.own : o.refs.entry);
+    if (defaultEntry != null) o.refs.pointer(defaultEntry);
     put(o);
   }
 
@@ -169,7 +178,7 @@ extension _Tables on _Writer {
         )
         ..bs(color(l.color, layer: true));
       o.refs
-        ..pointer(0)
+        ..pointer(_normalPlot)
         ..pointer(ltype(l.linetype));
       put(o);
     }
@@ -248,7 +257,9 @@ extension _Tables on _Writer {
       'ACAD_PLOTSETTINGS': _settings,
       'ACAD_PLOTSTYLENAME': _plots,
     });
-    for (final id in [_groups, _settings, _plots]) {
+    dict(_plots, _root, {'Normal': _normalPlot}, defaultEntry: _normalPlot);
+    put(R15Object(_normalPlot, r15Placeholder)..object(_plots, reactor: true));
+    for (final id in [_groups, _settings]) {
       dict(id, _root, {});
     }
     dict(_layouts, _root, {
@@ -501,6 +512,12 @@ extension _Tables on _Writer {
       ..pointer(types['ByLayer'])
       ..pointer(types['ByBlock'])
       ..pointer(types['Continuous']);
+    // ODA ch. 9 calls these optional. All checked R2000 files have four
+    // BS values here, and GDAL reads them before looking for the CRC.
+    // Values differ between files. One uses -1 for all four.
+    for (var i = 0; i < 4; i++) {
+      w.bs(0xffff);
+    }
     return w;
   }
 
@@ -567,7 +584,7 @@ extension _Tables on _Writer {
   }
 
   void layout(_Space s) {
-    final o = R15Object(s.layout, 500)..object(_layouts, reactor: true);
+    final o = R15Object(s.layout, r15Layout)..object(_layouts, reactor: true);
     final l = s.sheet, p = l?.page, win = p?.window;
     final ratio = l?.unitsPerMm ?? 1.0;
     final size = CadVec3((p?.width ?? 420) * ratio, (p?.height ?? 297) * ratio);

@@ -4,6 +4,7 @@ import 'package:cad_dwg/cad_dwg.dart';
 import 'package:cad_dwg/src/bit_reader.dart';
 import 'package:cad_dwg/src/dwg_file.dart';
 import 'package:cad_dwg/src/objects.dart';
+import 'package:cad_dwg/src/header_vars.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:test/test.dart';
 
@@ -436,9 +437,9 @@ void checkContainer(Uint8List bytes) {
   }
 
   expect(String.fromCharCodes(bytes.take(6)), 'AC1015');
-  expect(u32(21), 5);
-  expect(u16(70), dwgCrc16(bytes, 0, 0, 70) ^ 0x3cc4);
-  expect(hex(72), '95a04e2899821ae55e41e05f9d3a4d00');
+  expect(u32(21), 6);
+  expect(u16(79), dwgCrc16(bytes, 0, 0, 79) ^ 0x8461);
+  expect(hex(81), '95a04e2899821ae55e41e05f9d3a4d00');
   int pos(int i) => u32(26 + 9 * i);
   int len(int i) => u32(30 + 9 * i);
   for (var i = 0; i < 2; i++) {
@@ -455,6 +456,37 @@ void checkContainer(Uint8List bytes) {
   }
   final file = readR15Container(bytes, DwgVersion.r2000);
   final map = file.objectMap;
+  expect(file.classes.values.map((c) => c.dxfName), [
+    'ACDBDICTIONARYWDFLT',
+    'ACDBPLACEHOLDER',
+    'LAYOUT',
+  ]);
+  // Walk the variables, independently of the section size. A locator
+  // CRC alone cannot catch a missing field before the checksum.
+  final vars = readHeaderVars(file.headerVars!, file.version);
+  expect(vars.problem, isNull);
+  final tail = BitReader(
+    bytes,
+    bitPosition: (pos(0) + 20) * 8 + vars.r2000Tail!,
+  );
+  expect([for (var i = 0; i < 4; i++) tail.readBS()], [-1, -1, -1, -1]);
+  expect((tail.bitPosition + 7) ~/ 8, pos(0) + len(0) - 18);
+  final aux = pos(5);
+  expect(aux, 97);
+  expect(len(5), 123);
+  expect(bytes.sublist(aux, aux + 3), [255, 119, 1]);
+  for (final i in [3, 23, 27]) {
+    expect(u16(aux + i), 23);
+    expect(u16(aux + i + 2), 6);
+  }
+  expect(u32(aux + 7), 1);
+  expect(u32(aux + 79), map.keys.last + 1);
+  expect(u32(aux + 103), 1);
+  expect(u32(13), aux + 123);
+  expect(pos(0), u32(13) + 37);
+  expect(len(4), 4);
+  expect(u16(pos(4)), 0);
+  expect(u16(pos(4) + 2), anyOf(0, 1));
   expect(pos(1) + len(1) + 512, map.values.first);
   expect(len(3), 53);
   expect(u32(pos(3) + 4), map.length + 3);
@@ -468,20 +500,20 @@ void checkContainer(Uint8List bytes) {
     if (size == 2) break;
   } while (page < pos(3));
   expect(page, pos(3));
-  final second = pos(4) + len(4), size = u32(second + 16);
+  final second = pos(3) + len(3), size = u32(second + 16);
   section(second, size + 32, 'd47b21ce28939fbf53244009123caa01');
   final stop = second + 16 + size - 10;
   expect(u16(stop), crc(second + 16, stop));
   final hdr = BitReader(bytes, bitPosition: (second + 20) * 8);
   expect(hdr.readBL(), second);
   expect(hdr.readBytes(13), bytes.take(13));
-  expect(hdr.readBS(), 23);
+  expect(hdr.readBS(), 23 | (6 << 8));
   expect(hdr.readRS(), 30);
-  expect(hdr.readBS(), 5);
-  for (var i = 0; i < 5; i++) {
+  expect(hdr.readBS(), 6);
+  for (var i = 0; i < 6; i++) {
     expect(hdr.readRC(), i);
-    expect(hdr.readBL(), pos(i));
-    expect(hdr.readBL(), len(i));
+    expect(hdr.readBL(), i == 4 ? 0 : pos(i));
+    expect(hdr.readBL(), i == 4 ? 0 : len(i));
   }
   expect(hdr.readBS(), 14);
   for (var i = 0; i < 14; i++) {
@@ -497,7 +529,8 @@ void checkContainer(Uint8List bytes) {
       expect(map.containsKey(id), isTrue);
     }
   }
-  expect(u32(13), second + size + 32);
+  expect(pos(4), second + size + 32);
+  expect(pos(4) + len(4), bytes.length);
   section(u32(13), 37, '1f256d07d43628289d57ca3f9d44102b');
   final reader = DwgObjectReader(file);
   final refs = <int, List<DwgHandleRef>>{};
