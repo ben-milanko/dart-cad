@@ -85,6 +85,9 @@ class DwgEntityDecoder {
     if (opened == null) return null;
     final (o, h) = opened;
     if (h == null) return null;
+    // We can use some overrides, but cannot reproduce the original
+    // application data on export.
+    if (o.hasExtendedData) b.omit('XDATA');
     final p = _props(h);
     DwgEntityRecord rec(List<CadEntity> Function(DwgEntityRecord) f) =>
         DwgEntityRecord(o.handle, o.type, o.typeName, h, f);
@@ -96,13 +99,13 @@ class DwgEntityDecoder {
       case DwgType.circle:
         final c = o.data.read3BD();
         final radius = o.data.readBD();
-        o.readBT();
+        if (o.readBT() != 0) b.simplify(o.typeName);
         final n = o.readBE();
         return single(CadCircle(p, center: c, radius: radius, normal: n));
       case DwgType.arc:
         final c = o.data.read3BD();
         final radius = o.data.readBD();
-        o.readBT();
+        if (o.readBT() != 0) b.simplify(o.typeName);
         final n = o.readBE();
         final a0 = o.data.readBD();
         final a1 = o.data.readBD();
@@ -138,7 +141,7 @@ class DwgEntityDecoder {
         );
       case DwgType.solid:
       case DwgType.trace:
-        o.readBT();
+        if (o.readBT() != 0) b.simplify(o.typeName);
         final z = o.data.readBD();
         final pts = [
           for (var i = 0; i < 4; i++)
@@ -409,7 +412,7 @@ class DwgEntityDecoder {
         align = CadVec3(r.readDD(ins.x), r.readDD(ins.y));
       }
       normal = r.readBE();
-      r.readBT();
+      if (r.readBT() != 0) b.simplify(o.typeName);
       if (f & 0x04 == 0) oblique = r.readRD();
       if (f & 0x08 == 0) rotation = r.readRD();
       height = r.readRD();
@@ -707,8 +710,9 @@ class DwgEntityDecoder {
 
   CadHatch _hatch(DwgObject o, CadEntityProps p) {
     final r = o.data;
+    var simplified = false;
     if (o.version.isR2004Plus) {
-      r.readBL(); // gradient flag
+      simplified = r.readBL() != 0; // gradient flag
       r.readBL();
       r.readBD();
       r.readBD();
@@ -736,6 +740,7 @@ class DwgEntityDecoder {
       final flag = r.readBL();
       if (flag & 4 != 0) pixelSize = true;
       if (flag & 2 == 0) {
+        simplified = true;
         loops.add(_hatchEdges(o));
       } else {
         final bulges = r.readBit();
@@ -779,6 +784,7 @@ class DwgEntityDecoder {
     final (sources, seed) = associative && normal.isUnitZ
         ? _hatchLink(o, counts)
         : (null, null);
+    if (simplified) b.simplify('HATCH');
     final hatch = CadHatch(
       p,
       loops: loops,
@@ -992,7 +998,7 @@ class DwgEntityDecoder {
     r.readBS(); // curve type
     final sw = r.readBD();
     final ew = r.readBD();
-    o.readBT();
+    if (o.readBT() != 0) b.simplify(o.typeName);
     final elevation = r.readBD();
     final normal = o.readBE();
     return DwgEntityRecord(o.handle, o.type, o.typeName, h, (self) {

@@ -229,7 +229,8 @@ class DwgDrawingBuilder {
       // objects by instance, never by the mere presence of a class.
       if (!reader.isEntityType(type) &&
           (reader.canonicalType(type) >= 500 ||
-              DwgType.fixedName(type) == null ||
+              DwgType.fixedName(reader.canonicalType(type)) == null &&
+                  type < 500 ||
               const {0x3d, 0x3f, 0x48, 0x51, 0x1f3}.contains(type))) {
         omit(reader.typeName(type));
       }
@@ -238,6 +239,14 @@ class DwgDrawingBuilder {
       orderTypes.add(type);
     }
 
+    if (reader.badChecksums != 0) {
+      _diag.add(
+        CadDiagnostic(
+          CadDiagnosticLevel.warning,
+          'objects with a bad checksum: ${reader.badChecksums}',
+        ),
+      );
+    }
     final vars = _readHeader();
     final drawing = CadDrawing(
       format: CadFormat.dwg,
@@ -1019,6 +1028,7 @@ class DwgDrawingBuilder {
     r.readRC(); // alignment
     final n = r.readRC();
     final pattern = <double>[];
+    var complex = false;
     for (var i = 0; i < n; i++) {
       pattern.add(r.readBD());
       final shape = r.readBS();
@@ -1026,8 +1036,9 @@ class DwgDrawingBuilder {
       r.readRD();
       r.readBD();
       r.readBD();
-      if (r.readBS() != 0 || shape != 0) simplify('LTYPE');
+      if (r.readBS() != 0 || shape != 0) complex = true;
     }
+    if (complex) simplify('LTYPE');
     ltypeNames[o.handle] = name;
     drawing.linetypes[name] = CadLinetype(
       name,

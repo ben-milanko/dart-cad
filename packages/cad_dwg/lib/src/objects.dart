@@ -184,6 +184,7 @@ class DwgObject {
 
   /// Where the extended data starts and how long it is, in bits.
   List<(int, int)> _eed = const [];
+  bool get hasExtendedData => _eed.isNotEmpty;
 
   /// Where the stored picture starts, in bits, and its length in bytes.
   (int, int)? _picture;
@@ -355,7 +356,12 @@ class DwgObjectReader {
       ? (file.classes[type]?.isEntity ?? false)
       : DwgType.isFixedEntity(type);
 
-  /// Reads only the type code of the object at [handle].
+  /// R2000 objects whose stored checksum failed during the file scan.
+  int badChecksums = 0;
+  int _checkedBytes = 0;
+
+  /// Peeks at the type code and checks the R2000 object envelope. Keep
+  /// reading recoverable geometry even if its checksum is wrong.
   int? peekType(int handle) {
     final offset = file.objectMap[handle];
     if (offset == null || offset < 0 || offset >= file.objectData.length) {
@@ -363,7 +369,18 @@ class DwgObjectReader {
     }
     try {
       final r = _scratch..bitPosition = offset * 8;
-      r.readMS();
+      final size = r.readMS();
+      if (version == DwgVersion.r2000) {
+        final data = file.objectData, end = r.bitPosition ~/ 8 + size;
+        // Overlapping or repeated offsets must not make the CRC scan quadratic.
+        _checkedBytes += end - offset;
+        if (end + 2 > data.length ||
+            _checkedBytes > data.length ||
+            dwgCrc16(data, 0xc0c1, offset, end) !=
+                data[end] + 256 * data[end + 1]) {
+          badChecksums++;
+        }
+      }
       if (version.isR2010Plus) {
         r.readUMC();
         return _readObjectType(r);
