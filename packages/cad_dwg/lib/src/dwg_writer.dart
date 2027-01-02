@@ -191,6 +191,7 @@ class _Writer {
     if (d.initialLayout != null) reduce('CTAB');
     if (d.modelUnitsPerMm != null) omit('MODEL SCALE');
     for (final t in d.linetypes.values) {
+      if (t.fromXref && _dependent(t.name)) continue;
       if (t.fromXref || _dependent(t.name)) {
         omit('LTYPE');
         continue;
@@ -203,6 +204,7 @@ class _Writer {
       }
     }
     for (final l in d.layers.values) {
+      if (l.fromXref && _dependent(l.name)) continue;
       if (l.fromXref || _dependent(l.name)) {
         omit('LAYER');
         continue;
@@ -211,6 +213,7 @@ class _Writer {
     }
     layers.add('0', const CadLayer('0'));
     for (final s in d.textStyles.values) {
+      if (s.fromXref && _dependent(s.name)) continue;
       if (s.fromXref || _dependent(s.name)) {
         omit('STYLE');
         continue;
@@ -300,7 +303,14 @@ class _Writer {
     }
     paper = spaces[1];
     for (final b in d.blocks.values) {
-      if (b.isXref || b.fromXref || _dependent(b.name)) {
+      if (b.fromXref && _dependent(b.name)) continue;
+      if (b.fromXref ||
+          _dependent(b.name) ||
+          b.isXref &&
+              (b.xrefPath.trim().isEmpty ||
+                  b.xrefPath.contains('\x00') ||
+                  ansi(b.xrefPath).length > 32766 ||
+                  !_point(b.basePoint))) {
         omit('XREF');
         continue;
       }
@@ -322,11 +332,23 @@ class _Writer {
                     : null,
               );
         if (name != b.name) reduce('NAME');
-        final space = _Space(next++, name, b);
+        // Only the reference belongs to this drawing. Never traverse a
+        // cached copy, even for bounds, nested inserts or part records.
+        final definition = b.isXref
+            ? CadBlock(
+                b.name,
+                basePoint: b.basePoint,
+                isXref: true,
+                isOverlay: b.isOverlay,
+                xrefPath: b.xrefPath,
+              )
+            : b;
+        final space = _Space(next++, name, definition);
         blocks[b.name] = space;
         folded.putIfAbsent(b.name.toUpperCase(), () => space);
         spaces.add(space);
       }
+      if (b.isXref) continue;
       if (b.hasSurfaces) omit('SURFACE');
       if (b.readHistory != null) omit('HISTORY');
       if (b.readView != null || b.viewOf != null) reduce('VIEW');

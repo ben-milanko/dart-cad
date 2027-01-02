@@ -430,6 +430,12 @@ extension _Entities on _Writer {
               _direction(e.viewDirection) &&
               e.viewCenter.z == 0,
         );
+        // A viewport cannot freeze an external layer we did not emit.
+        // Do not let the missing-layer fallback create it in the host.
+        final frozen = e.frozenLayers
+            .where((name) => !_dependent(name))
+            .toList();
+        omit('LAYER OVERRIDE', e.frozenLayers.length - frozen.length);
         w
           ..bd3(e.center)
           ..bd(e.width)
@@ -447,7 +453,7 @@ extension _Entities on _Writer {
           ..rd2(const CadVec3(10, 10))
           ..rd2(const CadVec3(10, 10))
           ..bs(100)
-          ..bl(e.frozenLayers.length)
+          ..bl(frozen.length)
           ..bl((e.locked ? 0x4000 : 0) | (e.on ? 0 : 0x20000))
           ..tv('')
           ..rc(e.style.renderMode)
@@ -466,7 +472,7 @@ extension _Entities on _Writer {
           ..pointer(vx.lastOrNull ?? 0);
         vx.add(header.id);
         put(header);
-        for (final name in e.frozenLayers) {
+        for (final name in frozen) {
           item.refs.pointer(layer(name));
         }
         item.refs

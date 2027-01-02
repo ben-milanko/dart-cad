@@ -31,6 +31,20 @@ void main(List<String> args) {
       'blocks': {
         for (final b in drawing.blocks.values) b.name: describe(b.entities),
       },
+      if (drawing.blocks.values.any((b) => b.isXref))
+        'xrefs': [
+          for (final b in drawing.blocks.values.where((b) => b.isXref))
+            {
+              'name': b.name,
+              'path': b.xrefPath,
+              'mode': b.isOverlay ? 'overlaid' : 'attached',
+              'modelInsertions': [
+                for (final e in drawing.modelSpace.whereType<CadInsert>())
+                  if (e.block == b.name)
+                    [e.position.x, e.position.y, e.position.z],
+              ],
+            },
+        ],
       'sheets': [
         for (final l in drawing.layouts)
           {

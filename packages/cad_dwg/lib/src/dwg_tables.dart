@@ -547,9 +547,11 @@ extension _Tables on _Writer {
     o.data
       ..bit(anonymous)
       ..bit(items.any((e) => e.type == DwgType.attdef))
-      ..bits(0, 3)
+      ..bit(b.isXref)
+      ..bit(b.isXref && b.isOverlay)
+      ..bit(false) // 0 asks the host to load an xref
       ..bd3(b.basePoint)
-      ..tv('');
+      ..tv(b.isXref ? b.xrefPath : '');
     for (final _ in s.inserts) {
       o.data.rc(1);
     }
@@ -557,11 +559,14 @@ extension _Tables on _Writer {
       ..rc(0)
       ..tv('')
       ..bl(0);
-    o.refs
-      ..own(s.begin)
-      ..soft(items.firstOrNull?.id ?? 0)
-      ..soft(items.lastOrNull?.id ?? 0)
-      ..own(s.end);
+    // ODA 20.4.52. Xrefs omit both entity links, even null handles.
+    o.refs.own(s.begin);
+    if (!b.isXref) {
+      o.refs
+        ..soft(items.firstOrNull?.id ?? 0)
+        ..soft(items.lastOrNull?.id ?? 0);
+    }
+    o.refs.own(s.end);
     s.inserts.forEach(o.refs.soft);
     o.refs.pointer(s.layout);
     put(o);

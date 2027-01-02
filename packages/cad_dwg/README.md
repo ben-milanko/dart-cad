@@ -68,6 +68,9 @@ rendered pages or guarantee another program will display them the same way.
 - TEXT, MTEXT, ATTDEF, ATTRIB, INSERT and MINSERT, nested and anonymous
   blocks, the DARTCAD part record on a block, MLINE, TOLERANCE and LEADER.
   Text outside Windows-1252 uses `\U+XXXX` escapes.
+- Attached and overlaid external drawings retain their paths, block base
+  points and insertions. Keep referenced files with the copy. Relative paths
+  resolve from the copy's directory. Moving it can break the links.
 - Linear, aligned, angular (two lines or three points), diameter, radius
   and ordinate dimensions with picture blocks and styles. Solid and patterned
   hatches can have holes. Boundaries use polyline loops with bulges.
@@ -92,9 +95,11 @@ rendered pages or guarantee another program will display them the same way.
 
 ### Left out
 
-- Images, wipeouts, xrefs and their dependent records, block and viewport
+- Images, wipeouts, xrefs with unusable paths, dependent records, block and viewport
   clip boundaries, viewport names and layer overrides, and viewports outside
-  sheets. An unclipped reference can show more of a block.
+  sheets. An unclipped reference can show more of a block. Loaded xref
+  geometry and layers stay in the external file. Host layer overrides
+  on xrefs are counted as omissions.
 - Associative links for dimensions, hatches and leaders, hatch seed points,
   model plot scale, scans, native solid surfaces and separate design history.
   Available edge geometry and an existing DARTCAD source record can survive.
@@ -109,7 +114,10 @@ From this package, run `fvm dart run tool/write_samples.dart OUT_DIR` for
 synthetic drawings by family, two sheets, a combined drawing and 100,000
 lines. Compare the files with `expected.json` in that directory. The counts
 are per space and exclude generated bookkeeping and dimension pictures.
-All 11 samples opened in ACadSharp 3.8.67. GDAL 3.8.4 opened them after
+Keep `xrefs.dwg`, `Frame.dwg` and `Plan.dwg` together. The manifest lists
+both xref modes, paths and insertion points.
+
+The original 11 samples opened in ACadSharp 3.8.67. GDAL 3.8.4 opened them after
 adding the four trailing header fields. The revised six-section files were
 checked with `dwgread` and GDAL 3.13.4. GDAL's CAD driver shows only
 supported geometry and text in model space. It skips dimensions and

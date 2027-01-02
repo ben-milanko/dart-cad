@@ -277,6 +277,23 @@ CadDrawing sampleDrawing(
 Map<String, CadDrawing> samples() => {
   for (final e in families.entries)
     e.key: sampleDrawing(e.value, blocks: e.key == 'blocks'),
+  'Frame': sampleDrawing([outline]),
+  'Plan': sampleDrawing([const CadCircle(p, center: c, radius: 3)]),
+  'xrefs':
+      sampleDrawing([
+          outline,
+          const CadInsert(p, block: 'Frame', position: CadVec3(10, 20)),
+          const CadInsert(p, block: 'Plan', position: CadVec3(1, 2)),
+        ])
+        ..blocks.addAll({
+          for (final name in ['Frame', 'Plan'])
+            name: CadBlock(
+              name,
+              isXref: true,
+              isOverlay: name == 'Plan',
+              xrefPath: '$name.dwg',
+            ),
+        }),
   'sheets': sampleDrawing([outline], sheets: true),
   'everything': sampleDrawing(
     families.values.expand((l) => l).toList(),

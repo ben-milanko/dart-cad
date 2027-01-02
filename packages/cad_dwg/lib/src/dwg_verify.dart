@@ -288,7 +288,13 @@ extension _Checks on _Writer {
       if (s.picture) continue;
       final b = read.blocks[s.name];
       check(
-        b != null && b.basePoint == s.block.basePoint && b.source == s.source,
+        b != null &&
+            b.basePoint == s.block.basePoint &&
+            b.source == s.source &&
+            b.isXref == s.block.isXref &&
+            (!b.isXref ||
+                (b.isOverlay == s.block.isOverlay &&
+                    b.xrefPath == s.block.xrefPath)),
         'block ${s.name}',
       );
       compare(s.entities, b!.entities);

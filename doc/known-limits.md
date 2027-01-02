@@ -7,7 +7,7 @@ done or tried.
 ## Gaps
 
 - [DWG copies](../packages/cad_dwg/README.md#saving-a-copy) use R2000.
-  True colours and opacity change. Images, wipeouts, linked references,
+  True colours and opacity change. Images, wipeouts, xref layer overrides,
   clipping, associations, scans and native solid history can be lost.
   Counts cover known losses. Keep the source and check the receiving program.
   Synthetic samples opened in `dwgread`, ACadSharp and GDAL (after fixing

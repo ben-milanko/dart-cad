@@ -47,10 +47,11 @@ The code's comments are the full account. This is what to look for.
   for materials, colour books, visual styles, scales, history or private
   data. Only write records for supported data. Never copy a class table
   or object handles from another file.
-- A trial with attached and overlaid xrefs preserved both paths, INSERTs
-  and flags in DartCAD and `dwgread`. GDAL showed only the host geometry.
-  Keep references counted as omitted pending independent checks of both
-  modes, including an ACadSharp read.
+- An attached or overlaid xref stores its path and flags in BLOCK_HEADER.
+  Omit both links to the first and last entity (ODA 20.4.52). Keep BLOCK,
+  ENDBLK and the list of INSERT handles. Never embed loaded geometry, layers
+  or cached part data. Check `xrefs.dwg` alongside its references. GDAL
+  only exposes host geometry. Use `dwgread` to check modes and paths.
 
 - nanoCAD's own object types start with `MCS`. They are drawn from the picture
   stored in each object (`cad_dwg/lib/src/proxy_graphics.dart`).

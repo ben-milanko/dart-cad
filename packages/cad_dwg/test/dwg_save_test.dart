@@ -233,44 +233,125 @@ void main() {
     },
   );
 
-  test('unverified xrefs leave no loaded geometry or dependent tables', () {
+  test(
+    'attached and overlaid xrefs keep paths and inserts without loaded data',
+    () {
+      final drawing = CadDrawing(
+        blocks: {
+          for (final n in ['Frame', 'Plan'])
+            n: CadBlock(
+              n,
+              isXref: true,
+              isOverlay: n == 'Plan',
+              xrefPath: '$n.dwg',
+              entities: [outline],
+            ),
+          'Frame|Symbol': CadBlock(
+            'Frame|Symbol',
+            entities: [outline],
+            fromXref: true,
+          ),
+        },
+        layers: {
+          'frame|Grid': const CadLayer('frame|Grid'),
+          'Plan|Hidden': const CadLayer('Plan|Hidden', fromXref: true),
+        },
+        textStyles: {'Plan|Letters': const CadTextStyle('Plan|Letters')},
+        dimStyles: {'Frame|Dims': const CadDimStyle('Frame|Dims')},
+        linetypes: {'Frame|Dash': const CadLinetype('Frame|Dash')},
+        modelSpace: [
+          for (final name in ['Frame', 'Plan'])
+            CadInsert(
+              const CadEntityProps(),
+              block: name,
+              position: name == 'Frame' ? a : b,
+            ),
+        ],
+      );
+      final save = encodeDwg(drawing);
+      // Count host overrides, not objects loaded from the external file.
+      expect(save.unsaved, {'LAYER': 1, 'STYLE': 1, 'LTYPE': 1, 'DIMSTYLE': 1});
+      expect(save.simplified, isEmpty);
+      checkContainer(save.bytes);
+      final copy = readDwg(save.bytes);
+      expect(
+        copy.blocks.keys,
+        unorderedEquals(['*Paper_Space', 'Frame', 'Plan']),
+      );
+      expect(copy.layers.keys, ['0']);
+      expect(copy.modelSpace, hasLength(2));
+      for (final e in copy.modelSpace.cast<CadInsert>()) {
+        final ref = copy.block(e.block)!;
+        expect(ref.isXref, isTrue);
+        expect(ref.xrefPath, '${e.block}.dwg');
+        expect(ref.isOverlay, e.block == 'Plan');
+        expect(ref.entities, isEmpty);
+        expect(e.position, e.block == 'Frame' ? a : b);
+      }
+      expect(encodeDwg(copy).unsaved, isEmpty);
+    },
+  );
+
+  test('a viewport does not create a local copy of a frozen xref layer', () {
+    final d = sampleDrawing([], sheets: true);
+    d.blocks['Frame'] = CadBlock('Frame', isXref: true, xrefPath: 'Frame.dwg');
+    d.layers['Frame|Grid'] = const CadLayer('Frame|Grid', fromXref: true);
+    d
+        .block('*Paper_Space')!
+        .entities
+        .add(
+          const CadViewport(
+            p,
+            center: a,
+            width: 10,
+            height: 10,
+            viewCenter: b,
+            viewHeight: 10,
+            frozenLayers: ['Notes', 'Frame|Grid'],
+          ),
+        );
+    final save = encodeDwg(d);
+    expect(save.unsaved, {'LAYER OVERRIDE': 1});
+    final copy = readDwg(save.bytes);
+    expect(
+      copy.layers.keys,
+      unorderedEquals(d.layers.keys.where((n) => n != 'Frame|Grid')),
+    );
+    expect(
+      (copy.block('*Paper_Space')!.entities.last as CadViewport).frozenLayers,
+      ['Notes'],
+    );
+  });
+
+  test('an external path is kept verbatim in a nested block', () {
+    const path = r'..\parts\面.dwg';
     final drawing = CadDrawing(
       blocks: {
-        for (final n in ['Frame', 'Plan'])
-          n: CadBlock(
-            n,
-            isXref: true,
-            isOverlay: n == 'Plan',
-            xrefPath: '$n.dwg',
-            entities: [outline],
-          ),
-        'Frame|Symbol': CadBlock('Frame|Symbol', entities: [outline]),
+        'Part': CadBlock(
+          'Part',
+          isXref: true,
+          xrefPath: path,
+          basePoint: c,
+          source: 'cache',
+          entities: [outline],
+        ),
+        'Pair': CadBlock(
+          'Pair',
+          entities: [
+            const CadInsert(CadEntityProps(), block: 'Part', position: b),
+          ],
+        ),
       },
-      layers: {
-        'frame|Grid': const CadLayer('frame|Grid'),
-        'Plan|Hidden': const CadLayer('Plan|Hidden', fromXref: true),
-      },
-      textStyles: {'Plan|Letters': const CadTextStyle('Plan|Letters')},
-      dimStyles: {'Frame|Dims': const CadDimStyle('Frame|Dims')},
-      linetypes: {'Frame|Dash': const CadLinetype('Frame|Dash')},
-      modelSpace: [
-        for (final name in ['Frame', 'Plan'])
-          CadInsert(p, block: name, position: a),
-      ],
     );
     final save = encodeDwg(drawing);
-    expect(save.unsaved, {
-      'XREF': 3,
-      'INSERT': 2,
-      'LAYER': 2,
-      'STYLE': 1,
-      'LTYPE': 1,
-      'DIMSTYLE': 1,
-    });
+    expect(save.unsaved, isEmpty);
     final copy = readDwg(save.bytes);
-    expect(copy.blocks.keys, ['*Paper_Space']);
-    expect(copy.layers.keys, ['0']);
-    expect(copy.modelSpace, isEmpty);
+    final ref = copy.block('Part')!;
+    expect(ref.xrefPath, path);
+    expect(ref.source, isNull);
+    expect(ref.basePoint, c);
+    expect(ref.entities, isEmpty);
+    expect((copy.block('Pair')!.entities.single as CadInsert).block, 'Part');
   });
 
   test('lists losses inside sheets, blocks and tables', () {
