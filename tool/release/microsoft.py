@@ -191,10 +191,18 @@ def store():
 
 def current(call):
     app = call()
-    require(app['id'] == PRODUCT, 'Unexpected product')
-    live = app['lastPublishedApplicationSubmission']['id']
-    pending = app['pendingApplicationSubmission']
-    return live, None if pending is None else pending['id']
+    require(isinstance(app, dict) and app.get('id') == PRODUCT, 'Unexpected product')
+
+    def reference(item):
+        require(isinstance(item, dict), 'Missing submission reference')
+        sid = item.get('id')
+        require(isinstance(sid, str) and re.fullmatch('[0-9]+', sid), 'Invalid submission reference')
+        return sid
+
+    live = reference(app.get('lastPublishedApplicationSubmission'))
+    # Partner Center can omit this member when there is no draft.
+    pending = app.get('pendingApplicationSubmission')
+    return live, None if pending is None else reference(pending)
 
 
 def submission(sid):
@@ -219,12 +227,17 @@ def publish(call, stage, version, notes, path=PACKAGE):
 
     def read():
         draft = call(url)
-        require(draft['id'] == sid and draft['status'] == 'PendingCommit', 'Draft is no longer editable')
+        require(isinstance(draft, dict) and draft.get('id') == sid and draft.get('status') == 'PendingCommit',
+                'Draft is no longer editable')
         require(settings(draft) == baseline, 'Store settings changed. Leaving draft uncommitted.')
-        rows = [p for p in draft['applicationPackages'] if p['fileStatus'] != 'PendingDelete']
-        require(len(rows) == 1 and rows[0]['fileName'] == path.name
-                and rows[0]['fileStatus'] == 'PendingUpload'
+        packages = draft.get('applicationPackages')
+        require(isinstance(packages, list) and all(isinstance(p, dict) for p in packages),
+                'Missing draft packages')
+        rows = [p for p in packages if p.get('fileStatus') != 'PendingDelete']
+        require(len(rows) == 1 and rows[0].get('fileName') == path.name
+                and rows[0].get('fileStatus') == 'PendingUpload'
                 and rows[0].get('version') in (None, '', version + '.0'), 'Unexpected package')
+        require(isinstance(draft.get('fileUploadUrl'), str) and draft['fileUploadUrl'], 'Missing upload URL')
         verify_blob(draft['fileUploadUrl'], path)
         return draft
 
@@ -232,7 +245,8 @@ def publish(call, stage, version, notes, path=PACKAGE):
     draft['listings']['en-us']['baseListing']['releaseNotes'] = notes
     call(url, 'PUT', writable(draft))
     saved = read()
-    require(saved['listings']['en-us']['baseListing']['releaseNotes'].replace('\r\n', '\n').strip() == notes
+    saved_notes = saved['listings']['en-us']['baseListing'].get('releaseNotes')
+    require(isinstance(saved_notes, str) and saved_notes.replace('\r\n', '\n').strip() == notes
             and canonical(saved['applicationPackages']) == canonical(draft['applicationPackages'])
             and current(call) == (live, sid) and settings(call(submission(live))) == baseline,
             'Notes, package or publication changed during save')
@@ -241,10 +255,16 @@ def publish(call, stage, version, notes, path=PACKAGE):
     except Exception:
         print('No commit receipt. Checking status without retrying the write.')
     for _ in range(21):
-        status = call(url + '/status')
-        if status['status'] in ('PreProcessing', 'Certification', 'Release', 'PendingPublication',
-                                'Publishing', 'Published') and not (status.get('statusDetails') or {}).get('errors'):
+        response = call(url + '/status')
+        require(isinstance(response, dict), 'Unexpected status response')
+        status = response.get('status')
+        details = response.get('statusDetails')
+        if details is not None:
+            require(isinstance(details, dict) and details.get('errors') in (None, []),
+                    'Unexpected submission errors')
+        if status in ('PreProcessing', 'Certification', 'Release', 'PendingPublication',
+                      'Publishing', 'Published'):
             return
-        require(status['status'] == 'CommitStarted', 'Submission not confirmed')
+        require(status == 'CommitStarted', 'Submission not confirmed')
         time.sleep(15)
     raise Refused('Commit still pending. Check Partner Center.')

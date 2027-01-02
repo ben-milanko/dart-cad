@@ -10,11 +10,12 @@ class Draft(TestCase):
         self.live = dict(id='1', status='Published', visibility='Public', pricing=dict(priceId='Free'),
                          allowTargetFutureDeviceFamilies={'Desktop': True}, targetPublishMode='Immediate',
                          allowMicrosoftDecideAppAvailabilityToFutureDeviceFamilies=False,
-                         listings={'en-us': {'baseListing': {'releaseNotes': 'Old', 'title': 'App'}}},
+                         listings={'en-us': {'baseListing': {'title': 'App', 'images': [{'fileName': 'app.png'}]}}},
                          applicationPackages=[dict(fileName='old.msix', fileStatus='Uploaded')])
         self.draft = dict(deepcopy(self.live), id='2', status='PendingCommit', fileUploadUrl='private',
                           applicationPackages=[dict(fileName='DartCAD.msix', fileStatus='PendingUpload')])
         self.pending = None
+        self.status = dict(status='Certification', statusDetails={'errors': []})
         self.writes = []
         self.mutate = lambda: None
 
@@ -27,10 +28,12 @@ class Draft(TestCase):
             self.writes.append('commit')
             raise TimeoutError()
         elif path.endswith('/status'):
-            return dict(status='Certification')
+            return self.status
         elif not path:
-            return dict(id=ms.PRODUCT, lastPublishedApplicationSubmission=dict(id='1'),
-                        pendingApplicationSubmission=self.pending)
+            app = dict(id=ms.PRODUCT, lastPublishedApplicationSubmission=dict(id='1'))
+            if self.pending is not None:
+                app['pendingApplicationSubmission'] = self.pending
+            return app
         else:
             return deepcopy({'/submissions/1': self.live, '/submissions/2': self.draft}[path])
 
@@ -47,11 +50,55 @@ class Draft(TestCase):
         self.assertEqual(self.writes, ['stage', 'save', 'commit'])
 
     def test_rehearsal_and_busy(self):
+        self.assertNotIn('pendingApplicationSubmission', self.call())
         ms.publish(self.call, None, '1.2.3', 'Notes')
         self.pending = dict(id='2')
         with self.assertRaises(ms.Refused):
             self.publish()
         self.assertEqual(self.writes, [])
+
+    def test_submission_references(self):
+        app = self.call()
+        self.assertEqual(ms.current(lambda: dict(app, pendingApplicationSubmission=None)), ('1', None))
+        with self.assertRaises(ms.Refused):
+            ms.current(lambda: dict(id=ms.PRODUCT))
+        with self.assertRaises(ms.Refused):
+            ms.current(lambda: dict(app, lastPublishedApplicationSubmission=None))
+        for key in ('lastPublishedApplicationSubmission', 'pendingApplicationSubmission'):
+            for bad in ({}, [], False, '', {'id': None}, {'id': 1}, {'id': 'x'}):
+                with self.subTest(key=key, bad=bad), self.assertRaises(ms.Refused):
+                    ms.current(lambda: {**app, key: bad})
+
+    def test_missing_draft_or_saved_notes(self):
+        with patch.object(self, 'stage'), self.assertRaises(ms.Refused):
+            self.publish()
+        self.mutate = lambda: self.draft['listings']['en-us']['baseListing'].pop('releaseNotes')
+        with self.assertRaises(ms.Refused):
+            self.publish()
+        self.assertEqual(self.writes, ['stage', 'save'])
+
+    def test_missing_staged_fields(self):
+        for key in ('status', 'applicationPackages', 'fileUploadUrl', 'fileName', 'fileStatus'):
+            with self.subTest(key=key):
+                self.setUp()
+                target = self.draft if key in self.draft else self.draft['applicationPackages'][0]
+                del target[key]
+                with self.assertRaises(ms.Refused):
+                    self.publish()
+                self.assertEqual(self.writes, ['stage'])
+
+    def test_status_details(self):
+        for status in ({'status': 'Certification'}, {'status': 'Published', 'statusDetails': {}}):
+            self.status = status
+            self.publish()
+            self.setUp()
+        for status in ({}, {'status': 'CommitFailed'}, {'status': 'Published', 'statusDetails': []},
+                       {'status': 'Published', 'statusDetails': {'errors': {}}},
+                       {'status': 'Published', 'statusDetails': {'errors': [{'code': 'error'}]}}):
+            self.status = status
+            with self.subTest(status=status), self.assertRaises(ms.Refused):
+                self.publish()
+            self.setUp()
 
     def test_drift_during_upload(self):
         self.draft['pricing']['priceId'] = 'Tier1'

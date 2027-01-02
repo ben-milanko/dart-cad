@@ -38,8 +38,11 @@ def check_apple(platform):
               'filter[state]': 'READY_FOR_REVIEW,WAITING_FOR_REVIEW,IN_REVIEW,UNRESOLVED_ISSUES'}
     url = 'https://api.appstoreconnect.apple.com/v1/apps/6852973813/reviewSubmissions?'
     reviews = microsoft.request(url + urllib.parse.urlencode(params), headers={'Authorization': 'Bearer ' + token})
-    if reviews['data'] != [] or reviews.get('links', {}).get('next'):
-        raise microsoft.Refused('App Store submission already open')
+    links = reviews.get('links') if isinstance(reviews, dict) else None
+    if not isinstance(links, dict) or not isinstance(links.get('self'), str) or not links['self']:
+        raise microsoft.Refused('Invalid App Store review links')
+    if reviews.get('data') != [] or links.get('next') is not None:
+        raise microsoft.Refused('Cannot confirm an empty App Store review queue')
 
 
 def check_play():
@@ -57,10 +60,14 @@ def check_play():
     token = microsoft.request(url, 'POST', body)['access_token']
     headers = {'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json'}
     base = 'https://androidpublisher.googleapis.com/androidpublisher/v3/applications/dev.milanko.dartcad/edits'
-    edit = microsoft.request(base, 'POST', b'{}', headers)['id']
+    response = microsoft.request(base, 'POST', b'{}', headers)
+    edit = response.get('id') if isinstance(response, dict) else None
+    if not isinstance(edit, str) or not edit.strip() or edit in ('.', '..'):
+        raise microsoft.Refused('Missing or invalid Play edit')
     url = base + '/' + urllib.parse.quote(edit, safe='')
     try:
-        if microsoft.request(url + '/tracks/production', headers=headers)['track'] != 'production':
+        track = microsoft.request(url + '/tracks/production', headers=headers)
+        if not isinstance(track, dict) or track.get('track') != 'production':
             raise microsoft.Refused('Unexpected Play track')
     finally:
         microsoft.request(url, 'DELETE', headers=headers)
@@ -103,10 +110,18 @@ def submit(destination, platform):
         stage()
 
 
+def failure(error):
+    frame = error.__traceback__
+    while frame.tb_next:
+        frame = frame.tb_next
+    location = Path(frame.tb_frame.f_code.co_filename).name
+    return f'Store check or submission failed ({type(error).__name__} at {location}:{frame.tb_lineno}). Check before retrying.'
+
+
 if __name__ == '__main__':
     try:
         submit(*sys.argv[1:])
     except microsoft.Refused as exc:
         sys.exit(str(exc))
     except Exception as exc:
-        sys.exit('Store check or submission failed (' + type(exc).__name__ + '). Check before retrying.')
+        sys.exit(failure(exc))

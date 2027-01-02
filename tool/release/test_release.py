@@ -180,12 +180,21 @@ class Policy(unittest.TestCase):
             self.assertEqual(api.call_args_list[0].args[1]['ref'], 'cad_model-v1.2.3')
             self.assertEqual(api.call_args_list[-1].args[0], '/actions/runs/11')
 
-    def test_apple_and_play_refusal(self):
+    def test_apple_reviews(self):
         import store
+        links = {'self': 'https://example.invalid/reviews'}
         with patch.dict(os.environ, ASC_API_KEY_ID='test', ASC_API_KEY_P8='test', ASC_API_ISSUER_ID='test'), \
-                patch.object(store, 'jwt'), patch.object(store.microsoft, 'request', return_value={'data': [{}]}), \
-                self.assertRaises(store.microsoft.Refused):
+                patch.object(store, 'jwt'), patch.object(store.microsoft, 'request') as request:
+            request.return_value = dict(data=[], links=links)
             store.check_apple('macos')
+            for response in (dict(data=[{}], links=links), dict(data=[], links=dict(links, next='more')),
+                             dict(links=links), dict(data=[]), dict(data=[], links={})):
+                request.return_value = response
+                with self.subTest(response=response), self.assertRaises(store.microsoft.Refused):
+                    store.check_apple('macos')
+
+    def test_play_without_releases(self):
+        import store
         responses = [{'access_token': 'test'}, {'id': 'edit'}, {'track': 'production'}, {}]
         with patch.dict(os.environ, PLAY_STORE_SERVICE_ACCOUNT_JSON='{"client_email":"test","private_key":"test"}'), \
                 patch.object(store, 'jwt', return_value='test'), \
@@ -193,3 +202,21 @@ class Policy(unittest.TestCase):
             store.check_play()
             self.assertEqual(request.call_args.args[1], 'DELETE')
             self.assertFalse(any(':commit' in call.args[0] for call in request.call_args_list))
+            request.reset_mock()
+            request.side_effect = [responses[0], {'id': ''}]
+            with self.assertRaises(store.microsoft.Refused):
+                store.check_play()
+            self.assertEqual(request.call_count, 2)
+            request.side_effect = [*responses[:2], {}, {}]
+            with self.assertRaises(store.microsoft.Refused):
+                store.check_play()
+            self.assertEqual(request.call_args.args[1], 'DELETE')
+
+    def test_store_error_location_only(self):
+        import store
+        try:
+            raise KeyError('private-marker')
+        except KeyError as error:
+            message = store.failure(error)
+        self.assertRegex(message, r'KeyError at test_release\.py:\d+')
+        self.assertNotIn('private-marker', message)
